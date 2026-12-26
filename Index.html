@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FNAF: NIGHTMARE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        repeating-linear-gradient(90deg,#172b43 0 45px,#dce8ed 45px 90px);
+      font-family: Georgia, serif;
+      color: #eee;
+    }
+    .panel {
+      width: min(90%, 390px);
+      padding: 30px 24px;
+      background: #10151deF;
+      border: 2px solid #8295a5;
+      box-shadow: 0 0 35px #000;
+      text-align: center;
+    }
+    h1 { letter-spacing: 3px; color: #d9e5ec; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      font-size: 16px;
+    }
+    input { background: #e7e7e7; border: 1px solid #888; }
+    button {
+      background: #263b50;
+      color: white;
+      border: 1px solid #aab9c5;
+      cursor: pointer;
+    }
+    button:hover { background: #405b73; }
+    .switch { background: transparent; border: none; text-decoration: underline; }
+    .reminder { color: #f3d58b; font-size: 14px; }
+    #message { min-height: 24px; overflow-wrap: anywhere; }
+    .captcha { display: flex; justify-content: center; margin: 15px 0; }
+  </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+  <main class="panel">
+    <h1>FNAF: NIGHTMARE</h1>
+    <h2 id="heading">PLAYER LOGIN</h2>
+
+    <form id="accountForm">
+      <input id="username" placeholder="Username" minlength="3"
+        maxlength="20" required autocomplete="username">
+      <input id="password" type="password" placeholder="Password"
+        minlength="8" required autocomplete="current-password">
+
+      <p class="reminder">you better put the password in a note</p>
+
+      <div class="captcha">
+        <div class="cf-turnstile"
+          data-sitekey="YOUR_CLOUDFLARE_SITEKEY"></div>
+      </div>
+
+      <button type="submit" id="submitButton">LOGIN</button>
+    </form>
+
+    <button class="switch" id="switchButton" type="button">
+      Need an account? Sign up
+    </button>
+
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("accountForm");
+    const heading = document.getElementById("heading");
+    const submitButton = document.getElementById("submitButton");
+    const switchButton = document.getElementById("switchButton");
+    const message = document.getElementById("message");
+
+    let action = "login";
+
+    switchButton.addEventListener("click", () => {
+      action = action === "login" ? "signup" : "login";
+      heading.textContent = action === "login" ? "PLAYER LOGIN" : "CREATE ACCOUNT";
+      submitButton.textContent = action === "login" ? "LOGIN" : "SIGN UP";
+      switchButton.textContent = action === "login"
+        ? "Need an account? Sign up"
+        : "Already have an account? Login";
+      message.textContent = "";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Account connection is not configured yet.";
+    });
+  </script>
+</body>
+</html>
