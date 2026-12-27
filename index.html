@@ -150,14 +150,6 @@ button:disabled {
       >
 
       <input
-        id="email"
-        type="email"
-        placeholder="Email address"
-        autocomplete="email"
-        required
-      >
-
-      <input
         id="password"
         type="password"
         placeholder="Password"
@@ -241,7 +233,6 @@ const supabase = createClient(
 
 const form = document.getElementById("accountForm");
 const displayName = document.getElementById("displayName");
-const email = document.getElementById("email");
 const password = document.getElementById("password");
 
 const message = document.getElementById("message");
@@ -254,7 +245,10 @@ const welcomeScreen = document.getElementById("welcomeScreen");
 const playerName = document.getElementById("playerName");
 
 let creatingAccount = true;
-
+function getLoginEmail() {
+  return displayName.value.trim().toLowerCase()
+    + "@players.fnaf-nightmare.com";
+}
 // ==================================
 // SWITCH LOGIN / SIGNUP
 // ==================================
@@ -263,8 +257,9 @@ switchMode.addEventListener("click", () => {
 
   creatingAccount = !creatingAccount;
 
-  displayName.classList.toggle("hidden", !creatingAccount);
-  displayName.required = creatingAccount;
+  displayName.classList.remove("hidden");
+displayName.required = true;
+displayName.placeholder = "Enter username";
 
   formTitle.textContent = creatingAccount
     ? "PLAYER REGISTRATION"
@@ -311,7 +306,7 @@ form.addEventListener("submit", async (event) => {
 
       result = await supabase.auth.signUp({
 
-        email: email.value.trim(),
+        email: getLoginEmail(),
         password: password.value,
 
         options: {
@@ -326,7 +321,7 @@ form.addEventListener("submit", async (event) => {
 
       result = await supabase.auth.signInWithPassword({
 
-        email: email.value.trim(),
+        email: getLoginEmail(),
         password: password.value
 
       });
