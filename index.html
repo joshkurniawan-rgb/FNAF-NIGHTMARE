@@ -73,13 +73,37 @@ const message = document.getElementById("message");
 let action = "login";
 let busy = false;
 
+const submitButton = document.getElementById("submitButton");
+const password = document.getElementById("password");
+
+function updateMode() {
+  const signup = action === "signup";
+
+  submitButton.textContent = signup ? "CREATE ACCOUNT" : "LOGIN";
+  submitButton.style.color = "#f3d58b";
+  submitButton.style.fontSize = "clamp(10px,1vw,15px)";
+
+  switchButton.textContent = signup
+    ? "Already have an account? Log in"
+    : "Need an account? Sign up";
+
+  switchButton.style.color = "#f3d58b";
+  switchButton.style.fontSize = "clamp(9px,.9vw,13px)";
+  switchButton.style.width = "42%";
+  switchButton.style.left = "29%";
+  switchButton.style.whiteSpace = "nowrap";
+
+  password.autocomplete = signup ? "new-password" : "current-password";
+  switchButton.setAttribute("aria-label",
+    signup ? "Switch to login" : "Switch to sign up");
+
+  message.textContent = "";
+}
+
 switchButton.addEventListener("click", () => {
   action = action === "login" ? "signup" : "login";
-  switchButton.setAttribute("aria-label",
-    action === "login" ? "Switch to sign up" : "Switch to login");
-  message.textContent = "";
-});
-
+  updateMode();
+});updateMode();
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
