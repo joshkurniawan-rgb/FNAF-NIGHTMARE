@@ -99,10 +99,46 @@ function updateMode() {
 
   message.textContent = "";
 }
+const submitButton = document.getElementById("submitButton");
+const passwordInput = document.getElementById("password");
+
+function updateMode() {
+  const signup = action === "signup";
+
+  submitButton.textContent = signup ? "CREATE ACCOUNT" : "LOGIN";
+  submitButton.style.color = "#f3d58b";
+  submitButton.style.fontSize = "15px";
+
+  switchButton.textContent = signup
+    ? "Already have an account? Log in"
+    : "Need an account? Sign up";
+
+  switchButton.style.color = "#f3d58b";
+  switchButton.style.fontSize = "13px";
+  switchButton.style.width = "42%";
+  switchButton.style.left = "29%";
+
+  passwordInput.autocomplete = signup
+    ? "new-password"
+    : "current-password";
+
+  message.textContent = signup
+    ? "CREATE YOUR ACCOUNT"
+    : "LOGIN";
+
+  switchButton.setAttribute(
+    "aria-label",
+    signup ? "Switch to login" : "Switch to sign up"
+  );
+}
 
 switchButton.addEventListener("click", () => {
   action = action === "login" ? "signup" : "login";
   updateMode();
+});
+
+updateMode();
+
 });updateMode();
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
