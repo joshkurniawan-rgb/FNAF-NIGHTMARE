@@ -164,9 +164,9 @@ button:disabled {
 
     </form>
 
-    <button class="switch" id="switchMode" type="button">
-      Already have an account? Log in
-    </button>
+    <button id="loginButton" type="button">
+  LOG IN
+</button>
 
     <div class="warning">
       you better put the password in a note
@@ -238,7 +238,7 @@ const password = document.getElementById("password");
 const message = document.getElementById("message");
 const formTitle = document.getElementById("formTitle");
 const submitButton = document.getElementById("submitButton");
-const switchMode = document.getElementById("switchMode");
+const loginButton = document.getElementById("loginButton");
 
 const accountScreen = document.getElementById("accountScreen");
 const welcomeScreen = document.getElementById("welcomeScreen");
@@ -253,33 +253,7 @@ function getLoginEmail() {
 // SWITCH LOGIN / SIGNUP
 // ==================================
 
-switchMode.addEventListener("click", () => {
 
-  creatingAccount = !creatingAccount;
-
-  displayName.classList.remove("hidden");
-displayName.required = true;
-displayName.placeholder = "Enter username";
-
-  formTitle.textContent = creatingAccount
-    ? "PLAYER REGISTRATION"
-    : "PLAYER LOGIN";
-
-  submitButton.textContent = creatingAccount
-    ? "CREATE ACCOUNT"
-    : "LOG IN";
-
-  switchMode.textContent = creatingAccount
-    ? "Already have an account? Log in"
-    : "New player? Create an account";
-
-  password.autocomplete = creatingAccount
-    ? "new-password"
-    : "current-password";
-
-  message.textContent = "";
-
-});
 
 // ==================================
 // CREATE ACCOUNT / LOGIN
@@ -372,7 +346,38 @@ function showWelcome(user) {
   playerName.textContent = "PLAYER: " + name;
 
 }
+// ==================================
+// LOGIN BUTTON
+// ==================================
 
+loginButton.addEventListener("click", async () => {
+
+  message.textContent = "";
+  loginButton.disabled = true;
+
+  try {
+
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email: getLoginEmail(),
+        password: password.value
+      });
+
+    if (error) throw error;
+
+    showWelcome(data.user);
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  } finally {
+
+    loginButton.disabled = false;
+
+  }
+
+});
 // ==================================
 // CHECK EXISTING SESSION
 // ==================================
