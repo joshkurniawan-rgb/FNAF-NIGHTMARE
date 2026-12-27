@@ -1,0 +1,144 @@
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const URL = Deno.env.get("SUPABASE_URL")!;
+const SECRET = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default;
+const PUBLIC = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!).default;
+
+const admin = createClient(URL, SECRET, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
+
+const authClient = createClient(URL, PUBLIC, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
+
+const ORIGIN = "https://joshkurniawan-rgb.github.io";
+const headers = {
+  "Access-Control-Allow-Origin": ORIGIN,
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json"
+};
+
+function reply(body: object, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers });
+  }
+
+  if (req.headers.get("origin") !== ORIGIN) {
+    return reply({ error: "Unauthorized origin." }, 403);
+  }
+
+  if (req.method !== "POST") {
+    return reply({ error: "Method not allowed." }, 405);
+  }
+
+  try {
+    const { action, username, password, turnstileToken } =
+      await req.json();
+
+    if (!["signup", "login"].includes(action)) {
+      return reply({ error: "Invalid action." }, 400);
+    }
+
+    if (
+      typeof username !== "string" ||
+      !/^[a-zA-Z0-9_]{3,20}$/.test(username) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      password.length > 72
+    ) {
+      return reply({
+        error: "Username must be 3–20 letters, numbers or underscores. Password must be 8–72 characters."
+      }, 400);
+    }
+
+    if (
+      typeof turnstileToken !== "string" ||
+      turnstileToken.length === 0 ||
+      turnstileToken.length > 2048
+    ) {
+      return reply({ error: "Please complete the CAPTCHA." }, 400);
+    }
+
+    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+    if (!turnstileSecret) {
+      return reply({ error: "CAPTCHA server setup is incomplete." }, 500);
+    }
+
+    const captchaResponse = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secret: turnstileSecret,
+          response: turnstileToken
+        })
+      }
+    );
+
+    const captcha = await captchaResponse.json();
+
+    if (
+      !captcha.success ||
+      captcha.hostname !== "joshkurniawan-rgb.github.io"
+    ) {
+      return reply({ error: "CAPTCHA verification failed. Try again." }, 400);
+    }
+
+    const cleanUsername = username.toLowerCase();
+    const email = `${cleanUsername}@players.fnaf-nightmare.invalid`;
+
+    if (action === "signup") {
+      const { data, error } = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { username: cleanUsername }
+      });
+
+      if (error || !data.user) {
+        return reply({ error: "Username is unavailable or account creation failed." }, 400);
+      }
+
+      const { error: profileError } = await admin
+        .from("player_profiles")
+        .insert({
+          id: data.user.id,
+          username: cleanUsername
+        });
+
+      if (profileError) {
+        await admin.auth.admin.deleteUser(data.user.id);
+        return reply({ error: "Could not create player profile." }, 500);
+      }
+    }
+
+    const { data: loginData, error: loginError } =
+      await authClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (loginError || !loginData.session) {
+      return reply({
+        error: "Incorrect username or password."
+      }, 401);
+    }
+
+    return reply({
+      success: true,
+      username: cleanUsername,
+      session: loginData.session
+    });
+
+  } catch {
+    return reply({ error: "Server error. Please try again." }, 500);
+  }
+});
