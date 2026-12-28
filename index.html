@@ -255,9 +255,22 @@ function authAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-
 
 /* Auth mode switching is wired by the standalone script above. */
 function setPlayer(user,name){if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return Promise.resolve();if(playerLoadPromise)return playerLoadPromise;playerLoadPromise=Promise.resolve().then(()=>{if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);profile.unlocked.push('welcome');profile.unlocked=[...new Set(profile.unlocked)];if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}saveProfile();lastCloudBackupAt=0;$('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');if(supabase){const uid=player.id;withTimeout(supabase.from('fnaf_player_saves').select('save_data').eq('user_id',uid).maybeSingle(),3000,'Cloud profile lookup').then(({data,error})=>{if(error)throw error;if(data?.save_data&&player.id===uid&&!player.guest){profile=mergeProfile(profile,data.save_data);saveProfile();}}).catch(e=>console.warn('Cloud save unavailable; continuing with local/account backup.',e));}syncLeaderboard(true).catch(e=>console.warn('Cloud sync deferred:',e));}).finally(()=>{playerLoadPromise=null;});return playerLoadPromise;}
-window.addEventListener('fnaf-authenticated',async event=>{
- try{const msg=document.getElementById('authMessage');if(msg)msg.textContent='Signed in. Loading saved progress (this will continue with local data if cloud saving is slow)…';await setPlayer(event.detail.user,event.detail.name);}
- catch(error){console.error('Could not load player profile:',error);const msg=document.getElementById('authMessage');if(msg)msg.textContent='You signed in, but your local profile could not load. Please reload and try again.';}
+function forceLocalPlayer(user,name){
+ if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;
+ try{
+  player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};
+  profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);profile.unlocked=[...new Set([...(profile.unlocked||[]),'welcome'])];
+  if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}
+  try{localStorage.setItem(getProfileKey(),JSON.stringify(profile));}catch(e){}
+  $('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');
+ }catch(error){console.error('Local profile fallback failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Signed in, but the local profile could not be opened. Try reloading the page.';}
+}
+window.addEventListener('fnaf-authenticated',event=>{
+ const user=event.detail.user,name=event.detail.name;
+ const msg=$('authMessage');if(msg)msg.textContent='Signed in. Opening your local player profile…';
+ let finished=false;
+ const fallback=setTimeout(()=>{if(!finished&&screen==='authScreen'){console.warn('Profile startup watchdog: using local profile fallback.');forceLocalPlayer(user,name);}},2500);
+ setPlayer(user,name).then(()=>{finished=true;clearTimeout(fallback);}).catch(error=>{finished=true;clearTimeout(fallback);console.error('Could not load player profile:',error);forceLocalPlayer(user,name);});
 });
 if(window.__fnafAuthenticatedUser){
  const user=window.__fnafAuthenticatedUser;
