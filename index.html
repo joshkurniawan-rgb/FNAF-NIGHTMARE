@@ -88,7 +88,18 @@
 /* Keep gameplay controls on the outer edges so the room and animatronics stay visible. */
 @media (min-width: 1px){.game-scene:not([data-room="main"])~.game-controls{position:absolute;inset:auto 12px 14px;left:12px;right:12px;bottom:14px;top:auto;transform:none;width:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}.game-scene:not([data-room="main"])~.game-controls .action-grid{order:1;width:min(46%,340px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;justify-content:stretch;pointer-events:auto}.game-scene:not([data-room="main"])~.game-controls .nav-grid{order:2;width:min(34%,230px);display:grid;grid-template-columns:1fr;gap:7px;pointer-events:auto}.game-scene:not([data-room="main"])~.game-controls .action-grid button,.game-scene:not([data-room="main"])~.game-controls .nav-grid button{min-width:0;min-height:40px;padding:7px 6px;font-size:clamp(9px,1vw,11px);margin:0}.game-scene:not([data-room="main"])~.game-controls .game-log{display:none}}
 @media(max-width:600px){.game-scene:not([data-room="main"])~.game-controls{inset:auto 6px 8px;gap:6px}.game-scene:not([data-room="main"])~.game-controls .action-grid{width:57%;gap:4px}.game-scene:not([data-room="main"])~.game-controls .nav-grid{width:34%}.game-scene:not([data-room="main"])~.game-controls .action-grid button,.game-scene:not([data-room="main"])~.game-controls .nav-grid button{min-height:34px;padding:5px 3px;font-size:9px}}
-\n/* Contextual gameplay actions: keep the four room-navigation hotspots unchanged. */\n.game-controls .action-grid button[hidden]{display:none!important}\n.game-scene:not([data-room="main"])~.game-controls .action-grid{align-content:end}\n</style>
+\n/* Contextual gameplay actions: keep the four room-navigation hotspots unchanged. */\n.game-controls .action-grid button[hidden]{display:none!important}\n.game-scene:not([data-room="main"])~.game-controls .action-grid{align-content:end}\n
+/* FNAFdex: compact name-only index with separate readable character files */
+.dex-card.dex-name{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-height:76px;width:100%;font: bold 12px/1.35 Georgia,serif;letter-spacing:.04em;color:#eadcf8;cursor:pointer}
+.dex-card.dex-name small{font:10px/1.2 monospace;letter-spacing:.08em;color:#a995bd}
+.dex-card.dex-name.unlocked small{color:#b8e6ad}
+.dex-card.dex-name:hover{border-color:#d5a7ff;background:#251733}
+.dex-file{margin-top:16px;padding:16px;border:1px solid #9f78c1;border-radius:6px;background:linear-gradient(145deg,#1b1226,#09070e);box-shadow:0 12px 30px #0008}
+.dex-file h3{margin:0;color:#f1dfff;font-size:clamp(15px,2.5vw,21px)}
+.dex-file h4{margin:18px 0 5px;color:#d4aaff;font: bold 11px monospace;letter-spacing:.12em}
+.dex-file p{margin:0;color:#d1c4df;font-size:13px;line-height:1.65}
+.dex-file button{margin-top:18px}
+</style>
 </head>
 <body>
 <main class="app" id="app">
