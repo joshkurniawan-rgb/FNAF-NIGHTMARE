@@ -32,7 +32,7 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
 .game-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#d9c8f5;font-size:13px;letter-spacing:1px;margin-bottom:15px}
 .scene{height:280px;position:relative;overflow:hidden;border:1px solid #59456e;background:linear-gradient(#090811 0%,#151020 65%,#050408 66%);display:flex;align-items:center;justify-content:center;transform-origin:50% 100%;will-change:transform,filter}.scene.run-transition{animation:runToLocation .78s cubic-bezier(.2,.75,.25,1)}@keyframes runToLocation{0%{transform:perspective(500px) rotateX(48deg) scale(1.18) translateY(18%);filter:brightness(.55) blur(1px)}22%{transform:perspective(500px) rotateX(25deg) scale(1.12) translateY(8%);filter:brightness(.72)}38%{transform:translate(-5px,2px) rotate(-.8deg)}48%{transform:translate(5px,-1px) rotate(.7deg)}58%{transform:translate(-3px,1px) rotate(-.4deg)}72%{transform:translate(2px,0) rotate(.2deg)}100%{transform:none;filter:none}}
 .scene:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18%,rgba(180,150,220,.035) 18.2% 18.5%);pointer-events:none}
-.scene[data-room="main"]{background-image:linear-gradient(rgba(7,4,13,.12),rgba(7,4,13,.12)),url("assets/haunted-purple-security-room-scene.jpg");background-size:cover;background-position:center 52%;background-repeat:no-repeat}
+.scene[data-room="main"]{background-image:linear-gradient(rgba(7,4,13,.12),rgba(7,4,13,.12)),url("assets/haunted-purple-security-room-scene.png");background-size:cover;background-position:center 52%;background-repeat:no-repeat}
 .scene[data-room="main"] .room-shape,.scene[data-room="main"] .scene-label{display:none}
 .room-shape{font-size:clamp(24px,5vw,42px);color:#c6b2df;text-shadow:0 0 18px #8061ad;letter-spacing:4px;z-index:1}
 .scene-label{position:absolute;bottom:12px;left:14px;color:#b9a9cc;font-size:12px;letter-spacing:2px}
@@ -85,7 +85,7 @@ body:has(#gameplay:not(.hidden)){padding:0;display:block;min-height:100vh;overfl
 .container:has(#gameplay:not(.hidden)){width:100vw;max-width:none;height:100vh;min-height:100vh;padding:0;border:0;box-shadow:none;background:#05030a;display:block}
 .container:has(#gameplay:not(.hidden))>.footer{display:none}
 #gameplay.game-screen{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;height:100dvh;min-height:0;padding:0;margin:0;border:0;box-shadow:none;background:#05030a;overflow:hidden}
-#gameplay .scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#gameplay .scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;background-size:cover;background-position:center;background-repeat:no-repeat}
 #gameplay .scene:before{display:none}
 #gameplay .game-top{position:absolute;z-index:5;top:20px;left:24px;right:24px;margin:0;pointer-events:none}
 #gameplay .sanity-hud{width:min(300px,32vw);padding:10px 13px;background:rgba(5,3,10,.62);border:1px solid rgba(177,125,235,.5);backdrop-filter:blur(2px)}
