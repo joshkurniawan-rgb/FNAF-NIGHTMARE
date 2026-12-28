@@ -211,32 +211,18 @@ button:disabled {
 import { createClient }
 from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// ==================================
-// SUPABASE CONFIGURATION
-// ==================================
-
+// SUPABASE
 const SUPABASE_URL = "https://frfiosimzgvgifjgwuds.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_npGydZkwq0sQq5TUACWyyA_em3kgYwd";
 
-// Use your project's public publishable/anon key.
-// NEVER put a service_role or secret key here.
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// ==================================
-// SCREEN ELEMENTS
-// ==================================
-
+// ELEMENTS
 const form = document.getElementById("accountForm");
 const displayName = document.getElementById("displayName");
 const password = document.getElementById("password");
 
 const message = document.getElementById("message");
-const formTitle = document.getElementById("formTitle");
 const submitButton = document.getElementById("submitButton");
 const loginButton = document.getElementById("loginButton");
 
@@ -244,128 +230,99 @@ const accountScreen = document.getElementById("accountScreen");
 const welcomeScreen = document.getElementById("welcomeScreen");
 const playerName = document.getElementById("playerName");
 
-let creatingAccount = true;
 function getLoginEmail() {
   return displayName.value.trim().toLowerCase()
     + "@players.fnaf-nightmare.com";
 }
-// ==================================
-// SWITCH LOGIN / SIGNUP
-// ==================================
 
+// WELCOME SCREEN
+function showWelcome(user) {
+  const name =
+    user.user_metadata?.display_name || "Player";
 
+  accountScreen.classList.add("hidden");
+  welcomeScreen.classList.remove("hidden");
 
-// ==================================
-// CREATE ACCOUNT / LOGIN
-// ==================================
+  playerName.textContent = "PLAYER: " + name;
+}
 
+// CREATE ACCOUNT
 form.addEventListener("submit", async (event) => {
-
   event.preventDefault();
 
   message.textContent = "";
   submitButton.disabled = true;
 
   try {
+    const name = displayName.value.trim();
 
-    let result;
+    if (name.length < 3) {
+      throw new Error("Display name must be at least 3 characters.");
+    }
 
-    if (creatingAccount) {
+    if (password.value.length < 8) {
+      throw new Error("Password must be at least 8 characters.");
+    }
 
-      const name = displayName.value.trim();
-
-      if (name.length < 3) {
-        throw new Error("Display name must be at least 3 characters.");
-      }
-
-      result = await supabase.auth.signUp({
-
-        email: getLoginEmail(),
-        password: password.value,
-
-        options: {
-          data: {
-  username: name,
-  display_name: name
-}
+    const { data, error } = await supabase.auth.signUp({
+      email: getLoginEmail(),
+      password: password.value,
+      options: {
+        data: {
+          username: name,
+          display_name: name
         }
+      }
+    });
 
-      });
+    if (error) throw error;
 
-    } else {
-
-      result = await supabase.auth.signInWithPassword({
-
-        email: getLoginEmail(),
-        password: password.value
-
-      });
-
-    }
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    if (creatingAccount && !result.data.session) {
-
+    if (!data.session) {
       message.textContent =
-        "Account registration started! Check your email for confirmation, then log in.";
-
+        "Account created, but email confirmation is required. Ask the game administrator to disable email confirmation for username-only registration.";
       return;
-
     }
 
-    if (result.data.user) {
-      showWelcome(result.data.user);
-    }
+    showWelcome(data.user);
 
   } catch (error) {
-
     message.textContent = error.message;
-
   } finally {
-
     submitButton.disabled = false;
-
   }
-
 });
 
-// ==================================
-// PLAYER WELCOME SCREEN
-// ==================================
-let currentRole = "player";
-async function showWelcome(user) {
+// LOGIN BUTTON
+loginButton.addEventListener("click", async () => {
+  message.textContent = "";
 
-
-  const name =
-    user.user_metadata?.display_name || "Player";
-
-  const { data: role, error } =
-    await supabase.rpc("get_my_role");
-
-  if (error) {
-    throw error;
+  if (!displayName.value.trim() || !password.value) {
+    message.textContent =
+      "Enter your username and password first.";
+    return;
   }
 
-  currentRole = role || "player";
+  loginButton.disabled = true;
 
-  accountScreen.classList.add("hidden");
-  welcomeScreen.classList.remove("hidden");
+  try {
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email: getLoginEmail(),
+        password: password.value
+      });
 
-  if (currentRole === "tester") {
-    playerName.textContent = "WELCOME TESTER: " + name;
-  } else if (currentRole === "owner") {
-    playerName.textContent = "WELCOME OWNER: " + name;
-  } else {
-    playerName.textContent = "PLAYER: " + name;
+    if (error) throw error;
+
+    showWelcome(data.user);
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    loginButton.disabled = false;
   }
-}
-// ==================================
+});
+
 // LOG OUT
-// ==================================
-
 document.getElementById("logoutButton")
 .addEventListener("click", async () => {
 
@@ -381,13 +338,10 @@ document.getElementById("logoutButton")
   accountScreen.classList.remove("hidden");
 
   form.reset();
-
+  message.textContent = "";
 });
 
-// ==================================
 // CONTINUE
-// ==================================
-
 document.getElementById("continueButton")
 .addEventListener("click", () => {
 
@@ -396,6 +350,9 @@ document.getElementById("continueButton")
     "Player setup complete. The next game screen has not been built yet.";
 
 });
+
+</script>
+
 
 </script>
 
