@@ -62,6 +62,15 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
 #sanityLabel{color:#d8c8ec}
 .meter{height:13px;background:#09070e;border:1px solid #8a719e;box-shadow:0 0 9px rgba(139,105,180,.25)}
 .meter>span{background:linear-gradient(90deg,#62bd54,#c7d65b);box-shadow:0 0 8px rgba(129,210,91,.35)}
+
+.room-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px;padding:10px;background:rgba(5,4,12,.82);border:1px solid rgba(169,132,211,.35);box-shadow:0 -8px 28px rgba(0,0,0,.35);border-radius:10px}
+.location-button{min-height:66px;margin:0;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,rgba(30,20,45,.96),rgba(9,7,16,.98));border:1.5px solid #9874bd;border-radius:7px;color:#eadcff;font-size:clamp(9px,1.3vw,12px);font-weight:bold;letter-spacing:1px;text-shadow:0 0 8px rgba(195,158,242,.55);box-shadow:inset 0 0 12px rgba(143,100,185,.1),0 0 8px rgba(147,103,196,.15);transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.location-button:hover,.location-button:focus-visible{background:linear-gradient(180deg,#493260,#21142f);border-color:#e0c2ff;box-shadow:0 0 15px rgba(177,127,231,.45);transform:translateY(-2px);outline:none}
+.location-button.active{background:linear-gradient(180deg,#62457c,#2b1b3b);border-color:#e5caff;box-shadow:inset 0 0 15px rgba(202,164,255,.2),0 0 16px rgba(177,127,231,.45)}
+.nav-symbol{font-size:20px;line-height:1;color:#caa9f0}
+.utility-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.utility-actions button{width:auto;min-width:105px;margin:0;padding:9px 12px;font-size:10px;border-radius:5px;background:#100c19;border:1px solid #70558e}
+@media(max-width:650px){.room-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:7px}.location-button{min-height:60px;font-size:9px}.utility-actions button{flex:1;min-width:40%;}}
 </style>
 </head>
 <body>
@@ -120,13 +129,21 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
   <section id="gameplay" class="game-screen hidden">
     <div class="game-top"><span id="nightLabel">NIGHT 1</span><span id="clockLabel">12 AM</span><span id="sanityLabel">SANITY 100%</span></div>
     <div class="scene"><div class="room-shape" id="roomTitle">MAIN ROOM</div><div class="scene-eyes hidden" id="threatEyes"><span></span><span></span></div><div class="scene-label" id="sceneCaption">LISTEN CAREFULLY</div></div>
-    <div class="status-row"><span id="threatStatus">No movement detected.</span><span>POWER <b id="powerLabel">100%</b></span></div>
+    <div class="status-row"><span id="threatStatus">No movement detected.</span></div>
     <div class="meter"><span id="sanityMeter"></span></div>
     <div class="log" id="gameLog">The night begins. Keep watch.</div>
-    <div class="room-actions">
-      <button data-room="main">MAIN ROOM</button><button data-room="left">LEFT HALL</button><button data-room="right">RIGHT HALL</button>
-      <button data-room="closet">CLOSET</button><button data-room="bed">BED</button><button id="flashButton">FLASHLIGHT</button>
-      <button id="leftDoorButton">LEFT DOOR</button><button id="rightDoorButton">RIGHT DOOR</button><button id="pauseGameButton">PAUSE</button>
+    <nav class="room-actions" aria-label="Room navigation">
+      <button class="location-button" data-room="left" type="button"><span class="nav-symbol">‹</span>LEFT HALL</button>
+      <button class="location-button" data-room="bed" type="button"><span class="nav-symbol">⌂</span>BED</button>
+      <button class="location-button" data-room="main" type="button"><span class="nav-symbol">◎</span>MAIN ROOM</button>
+      <button class="location-button" data-room="closet" type="button"><span class="nav-symbol">▤</span>CLOSET</button>
+      <button class="location-button" data-room="right" type="button"><span class="nav-symbol">›</span>RIGHT HALL</button>
+    </nav>
+    <div class="utility-actions">
+      <button id="flashButton" type="button">FLASHLIGHT</button>
+      <button id="leftDoorButton" type="button">LEFT DOOR</button>
+      <button id="rightDoorButton" type="button">RIGHT DOOR</button>
+      <button id="pauseGameButton" type="button">PAUSE</button>
     </div>
   </section>
   <section id="infoPanel" class="game-screen hidden">
@@ -193,7 +210,7 @@ document.querySelectorAll("[data-night]").forEach(b=>b.addEventListener("click",
 function log(t){$("gameLog").textContent=t;}
 function setRoom(next){room=next;const names={main:"MAIN ROOM",left:"LEFT HALLWAY",right:"RIGHT HALLWAY",closet:"CLOSET",bed:"BED"};$("roomTitle").textContent=names[next];$("sceneCaption").textContent=next==="main"?"TWO HALLWAYS. ONE CLOSET.":next==="bed"?"RESTORE YOUR SANITY HERE.":"LISTEN FOR MOVEMENT.";if(next==="bed"||next==="main"){sanity=Math.min(100,sanity+5);log("You take a moment to steady yourself.");}else log("You move into the "+names[next].toLowerCase()+".");updateHUD();}
 document.querySelectorAll("[data-room]").forEach(b=>b.addEventListener("click",()=>setRoom(b.dataset.room)));
-function updateHUD(){$("sanityLabel").textContent="SANITY "+Math.max(0,Math.round(sanity))+"%";$("sanityMeter").style.width=Math.max(0,sanity)+"%";$("powerLabel").textContent=Math.max(0,Math.round(power))+"%";$("threatEyes").classList.toggle("hidden",!((endoThreat&&(room==="left"||room==="right"))||(toyThreat&&room==="closet")));$("threatStatus").textContent=toyThreat?"Closet movement detected.":endoThreat?"A sound echoes in the hallway.":"No movement detected.";}
+function updateHUD(){$("sanityLabel").textContent="SANITY "+Math.max(0,Math.round(sanity))+"%";$("sanityMeter").style.width=Math.max(0,sanity)+"%";document.querySelectorAll("[data-room]").forEach(b=>{b.classList.toggle("active",b.dataset.room===room);b.setAttribute("aria-pressed",b.dataset.room===room?"true":"false");});$("threatEyes").classList.toggle("hidden",!((endoThreat&&(room==="left"||room==="right"))||(toyThreat&&room==="closet")));$("threatStatus").textContent=toyThreat?"Closet movement detected.":endoThreat?"A sound echoes in the hallway.":"No movement detected.";}
 function startNight(n){currentNight=n;seconds=0;sanity=100;sanityKeeperEligible=true;power=100;room="main";paused=false;leftDoor=false;rightDoor=false;toyThreat=false;endoThreat=false;$("nightLabel").textContent=n===7?"BONUS NIGHT":"NIGHT "+n;showOnly("gameplay");setRoom("main");log("12 AM. The shift has started.");clearInterval(gameTimer);gameTimer=setInterval(tick,1000);}
 function tick(){if(paused)return;seconds++;power=Math.max(0,power-.035);if(seconds%12===0){sanity=Math.max(0,sanity-(room==="left"||room==="right"?2:1));if(sanity<71)sanityKeeperEligible=false;}if(seconds===60||seconds===152||seconds===248){endoThreat=true;log("You hear a mechanical laugh from one of the hallways.");}if(seconds===100||seconds===220){toyThreat=true;log("Something is moving inside the closet.");}if(seconds%60===0){if(endoThreat&&((room==="left"&&!leftDoor)||(room==="right"&&!rightDoor))){endGame(false,"An endoskeleton reached you in the hallway.");return;}if(toyThreat&&room==="closet"){endGame(false,"The closet threat caught you.");return;}if(room==="main"||room==="bed"){sanity=Math.min(100,sanity+1);}}const hour=Math.min(6,Math.floor(seconds/60));$("clockLabel").textContent=hour===0?"12 AM":hour+" AM";if(seconds>=360){endGame(true,"You made it to 6 AM. You survived this shift.");return;}if(sanity<=0){endGame(false,"Your sanity faded completely.");return;}updateHUD();}
 $("flashButton").addEventListener("click",()=>{if(power<=0){log("The flashlight has no power.");return;}power=Math.max(0,power-2);if(endoThreat&&(room==="left"||room==="right")){endGame(false,"The flashlight revealed the wrong thing.");return;}if(toyThreat&&room==="closet"){toyThreat=false;log("The flashlight drives the closet movement back.");}else log("The flashlight cuts through the darkness.");updateHUD();});
