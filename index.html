@@ -203,7 +203,7 @@
  });
 })();
 // Keep guest access responsive even if the account SDK or game startup is delayed.
-(()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{guest.disabled=true;guest.textContent='STARTING GUEST…';window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
+(()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{window.__fnafGuestRequested=true;guest.disabled=true;guest.textContent='STARTING GUEST…';document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));const menuPlayer=document.getElementById('menuPlayer');if(menuPlayer)menuPlayer.textContent='GUEST';const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
 </script>
 <script type="module">
 const SUPABASE_URL='https://frfiosimzgvgifjgwuds.supabase.co';
@@ -264,7 +264,7 @@ if(window.__fnafAuthenticatedUser){
  setPlayer(user).catch(error=>{console.error('Could not restore player profile:',error);});
 }
 
-window.addEventListener('fnaf-guest-request',()=>{stopAllTimers();player={id:'guest-'+Math.random().toString(36).slice(2),name:'Guest',guest:true,isOwner:false};profile=defaultProfile();saveProfile();$('menuPlayer').textContent='GUEST';show('mainMenu');});
+function startGuestSession(){if(window.__fnafGuestSessionStarted)return;window.__fnafGuestSessionStarted=true;window.__fnafGuestRequested=false;stopAllTimers();player={id:'guest-'+Math.random().toString(36).slice(2),name:'Guest',guest:true,isOwner:false};profile=defaultProfile();saveProfile();$('menuPlayer').textContent='GUEST';show('mainMenu');}window.addEventListener('fnaf-guest-request',startGuestSession);if(window.__fnafGuestRequested)startGuestSession();
 $('continueButton').addEventListener('click',()=>show('mainMenu'));
 $('logoutButton').addEventListener('click',logout);
 async function logout(){stopAllTimers();if(supabase&&!player.guest)await supabase.auth.signOut();player={id:'guest',name:'Guest',guest:true};profile=defaultProfile();show('authScreen');}
