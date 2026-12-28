@@ -335,17 +335,34 @@ form.addEventListener("submit", async (event) => {
 // ==================================
 // PLAYER WELCOME SCREEN
 // ==================================
-
+let currentRole = "player";
 function showWelcome(user) {
+
+  async function showWelcome(user) {
 
   const name =
     user.user_metadata?.display_name || "Player";
 
+  const { data: role, error } =
+    await supabase.rpc("get_my_role");
+
+  if (error) {
+    throw error;
+  }
+
+  currentRole = role || "player";
+
   accountScreen.classList.add("hidden");
   welcomeScreen.classList.remove("hidden");
 
-  playerName.textContent = "PLAYER: " + name;
-
+  if (currentRole === "tester") {
+    playerName.textContent = "WELCOME TESTER: " + name;
+  } else if (currentRole === "owner") {
+    playerName.textContent = "WELCOME OWNER: " + name;
+  } else {
+    playerName.textContent = "PLAYER: " + name;
+  }
+}
 }
 // ==================================
 // LOGIN BUTTON
@@ -366,7 +383,7 @@ loginButton.addEventListener("click", async () => {
 
     if (error) throw error;
 
-    showWelcome(data.user);
+  await  showWelcome(data.user);
 
   } catch (error) {
 
@@ -387,7 +404,7 @@ const { data: sessionData } =
   await supabase.auth.getSession();
 
 if (sessionData.session) {
-  showWelcome(sessionData.session.user);
+await  showWelcome(sessionData.session.user);
 }
 
 // ==================================
