@@ -158,8 +158,29 @@ button:disabled {
 <body>
 
 <main class="container">
+<img
+  class="room-background"
+  src="https://joshkurniawan-rgb.github.io/FNAF-NIGHTMARE/haunted%20bedroom%20player-setup.png"
+  alt=""
+>
+.room-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
 
-  <h1>FNAF: NIGHTMARE</h1>
+.container {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.container > *:not(.room-background) {
+  z-index: 1;
+}  <h1>FNAF: NIGHTMARE</h1>
   <div class="subtitle">YOUR NIGHTMARE BEGINS</div>
 
   <section id="accountScreen">
