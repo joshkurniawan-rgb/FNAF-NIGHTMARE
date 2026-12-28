@@ -336,9 +336,8 @@ form.addEventListener("submit", async (event) => {
 // PLAYER WELCOME SCREEN
 // ==================================
 let currentRole = "player";
-function showWelcome(user) {
+async function showWelcome(user) {
 
-  async function showWelcome(user) {
 
   const name =
     user.user_metadata?.display_name || "Player";
