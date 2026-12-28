@@ -102,6 +102,9 @@
 
 /* RPG minigame UI */
 .rpg-panel{display:grid;gap:12px}.rpg-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px;background:#100b1c;border:1px solid #65447a;border-radius:9px}.rpg-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rpg-hero,.rpg-card{background:linear-gradient(145deg,#1a1027,#0a0711);border:1px solid #76528e;border-radius:9px;padding:10px;min-width:0}.rpg-hero strong{display:block;color:#f0dfff}.rpg-hero small,.rpg-card small{color:#c2afd1}.rpg-bar{height:8px;background:#24152f;border:1px solid #79539b;border-radius:20px;overflow:hidden;margin:5px 0}.rpg-bar span{display:block;height:100%;background:linear-gradient(90deg,#7d34c4,#d58eff)}.rpg-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:510px;margin:auto}.rpg-map button{aspect-ratio:1/1;min-width:0;padding:2px;font-size:clamp(15px,3vw,24px);background:#18221b;border:1px solid #58704b;border-radius:6px}.rpg-map button.current{outline:3px solid #e9bcff;background:#352447}.rpg-map button.chest{background:#443018;border-color:#c08b39}.rpg-map button.boss{background:#421c25;border-color:#c45e76}.rpg-controls,.rpg-actions,.rpg-areas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.rpg-areas button.active{border-color:#e6baff;background:#4b2b61}.rpg-enemy{padding:16px;text-align:center;background:radial-gradient(ellipse,#39203e,#0b0710 72%);border:1px solid #9862a9;border-radius:10px}.rpg-enemy .enemy-icon{font-size:46px}.rpg-actions button{min-width:120px}.rpg-inventory{display:flex;flex-wrap:wrap;gap:6px}.rpg-inventory span{padding:5px 8px;border:1px solid #76528e;background:#130d1d;border-radius:20px;font-size:11px}.rpg-amulet{width:100%;margin-top:6px;padding:6px;background:#120d1a;color:#f0ddff;border:1px solid #76528e;border-radius:6px}.rpg-lineup{display:grid;gap:7px}.rpg-lineup-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.module-grid label{display:flex;gap:8px;align-items:flex-start}.module-grid input{width:auto;min-width:18px}.rpg-note{font-size:12px;color:#cbb8da}@media(max-width:620px){.rpg-party{grid-template-columns:1fr}.rpg-map{max-width:100%}.rpg-lineup-row{grid-template-columns:minmax(0,1fr) auto auto}.rpg-lineup-row select{grid-column:1/-1}.module-grid{grid-template-columns:1fr}}
+
+/* AI and manual animatronic builder */
+.builder-tabs{margin:14px 0}.builder-mode-panel{display:grid;gap:10px}.builder-mode-panel textarea{width:100%;max-width:100%;resize:vertical;min-height:80px;background:#0b0812;border:1px solid #64477a;border-radius:8px;color:#f1e8fb;padding:10px;font:inherit}.builder-mode-panel select,.builder-mode-panel input:not([type=checkbox]):not([type=color]):not([type=range]){max-width:100%}.color-grid input[type=color]{width:100%;height:42px;padding:3px;background:#0b0812;border:1px solid #64477a;border-radius:8px}.ai-build-preview{display:grid;grid-template-columns:minmax(100px,160px) minmax(0,1fr);align-items:center;gap:14px;padding:13px;background:linear-gradient(145deg,#191123,#09070f);border:1px solid #75538c;border-radius:10px}.ai-build-preview svg{display:block;width:100%;max-height:190px}.ai-build-preview h4{margin:0 0 7px;color:#f3dcff}.ai-build-preview p{margin:4px 0;font-size:12px;color:#d0bfdc}.builder-saved-card{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}.builder-saved-card svg{width:70px;height:95px;background:#0a0711;border:1px solid #614577;border-radius:7px}.builder-color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;border:1px solid #ffffff66}.builder-actions{display:flex;flex-wrap:wrap;gap:6px}.builder-actions button{flex:1 1 auto}@media(max-width:550px){.ai-build-preview{grid-template-columns:1fr}.ai-build-preview svg{max-height:150px}.color-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -142,22 +145,68 @@
 <div id="bossRushUI"></div><div class="back-row"><button data-action="extras">BACK TO EXTRAS</button></div></section>
 <section class="panel hidden" id="deeDeeScreen"><h2>NIGHTMARE DEE DEE'S NIGHT</h2><p class="subtle">Survive a full shift while Nightmare Dee Dee summons the roster. Whenever she summons, Dee Dee herself appears at your current location; the other animatronics are placed elsewhere.</p><ul class="subtle"><li>Only Dee Dee is active at the start.</li><li>She gradually summons the full roster; each new animatronic starts at AI 1.</li><li>After the roster is complete, their AI rises to 10, 15, then 20.</li><li>Flash Dee Dee to enrage her. Find her teleport location and locate the pink fishing rod four times to calm her.</li></ul><button data-action="dee-start">START NIGHTMARE DEE DEE'S NIGHT</button><div class="back-row"><button data-action="extras">BACK TO EXTRAS</button></div></section>
   <section class="panel hidden" id="builderScreen">
-<h2>ANIMATRONIC BUILDER</h2><p class="subtle">Combine parts from existing animatronics and attach working gameplay modules. Enable a saved creation to select it in Custom Night.</p>
-<div class="row"><div><label for="buildName">ANIMATRONIC NAME</label><input id="buildName" maxlength="28" placeholder="e.g. The Hollow One"></div><div><label for="buildType">TYPE</label><select id="buildType"><option>Endoskeleton</option><option>Fazbear</option><option>Phantom</option><option>Shadow</option><option>Other</option></select></div></div>
-<div class="builder-preview" id="builderPreview">◇</div><h3>ASSEMBLE THE BODY</h3>
+<h2>ANIMATRONIC BUILDER</h2>
+<p class="subtle">Create a custom animatronic for FNAF: NIGHTMARE. Describe your idea for AI generation, or build it yourself with manual settings. Every saved creation can be enabled in Custom Night.</p>
+<div class="tabs builder-tabs">
+<button type="button" data-action="builder-mode-ai" class="active" id="builderAiTab">AI BUILDER</button>
+<button type="button" data-action="builder-mode-manual" id="builderManualTab">MANUAL BUILDER</button>
+</div>
+<div id="aiBuilderPanel" class="builder-mode-panel">
+<h3>DESCRIBE YOUR ANIMATRONIC</h3>
+<label for="aiBuildPrompt">What should it look like and how should it behave?</label>
+<textarea id="aiBuildPrompt" rows="5" maxlength="1400" placeholder="Example: A tall, rusty blue fox animatronic with glowing green eyes. It quietly stalks the left and right hallways. When it reaches a hallway, I must close that hallway's door to stop it."></textarea>
+<p class="small">Be specific about appearance, colors, movement, location, and how the player counters it. The generator translates supported mechanics into FNAF: NIGHTMARE's gameplay systems.</p>
+<div class="row">
+<button type="button" data-action="builder-generate" id="builderGenerateButton">GENERATE ANIMATRONIC</button>
+<button type="button" data-action="builder-save-generated" id="builderSaveGenerated" disabled>CREATE & ENABLE IN CUSTOM NIGHT</button>
+</div>
+<p id="aiBuilderStatus" class="message" role="status" aria-live="polite"></p>
+<div id="aiBuildPreview" class="ai-build-preview hidden"></div>
+</div>
+<div id="manualBuilderPanel" class="builder-mode-panel hidden">
+<h3>MANUAL DESIGN</h3>
+<div class="row">
+<div><label for="buildName">ANIMATRONIC NAME</label><input id="buildName" maxlength="28" placeholder="e.g. The Hollow One"></div>
+<div><label for="buildType">TYPE</label><select id="buildType"><option>Endoskeleton</option><option>Fazbear</option><option>Phantom</option><option>Shadow</option><option>Other</option></select></div>
+</div>
+<label for="manualAppearance">APPEARANCE DESCRIPTION</label>
+<textarea id="manualAppearance" rows="3" maxlength="500" placeholder="Describe its face, shape, materials, markings, and other visual details."></textarea>
 <div class="slider-grid">
-<div class="slider-card"><label for="buildHead">HEAD</label><select id="buildHead"><option>Nightmare Endo 01</option><option>Nightmare Endo 02</option><option>Nightmare Toy Foxy</option><option>Nightmare Ballora</option><option>Nightmare Springtrap</option><option>Nightmare Ennard</option><option>Nightmare Golden Freddy</option><option>Nightmare XOR</option><option>Nightmare</option></select></div>
-<div class="slider-card"><label for="buildTorso">TORSO</label><select id="buildTorso"><option>Nightmare Endo 01</option><option>Nightmare Endo 02</option><option>Nightmare Toy Foxy</option><option>Nightmare Ballora</option><option>Nightmare Springtrap</option><option>Nightmare Ennard</option><option>Nightmare Golden Freddy</option><option>Nightmare XOR</option><option>Nightmare</option></select></div>
-<div class="slider-card"><label for="buildArms">ARMS</label><select id="buildArms"><option>Nightmare Endo 01</option><option>Nightmare Endo 02</option><option>Nightmare Toy Foxy</option><option>Nightmare Ballora</option><option>Nightmare Springtrap</option><option>Nightmare Ennard</option><option>Nightmare Golden Freddy</option><option>Nightmare XOR</option><option>Nightmare</option></select></div>
-<div class="slider-card"><label for="buildLegs">LEGS</label><select id="buildLegs"><option>Nightmare Endo 01</option><option>Nightmare Endo 02</option><option>Nightmare Toy Foxy</option><option>Nightmare Ballora</option><option>Nightmare Springtrap</option><option>Nightmare Ennard</option><option>Nightmare Golden Freddy</option><option>Nightmare XOR</option><option>Nightmare</option></select></div></div>
-<h3>GAMEPLAY MODULES</h3><div class="slider-grid module-grid">
-<label class="tile"><input type="checkbox" id="moduleMusic"> MUSIC BOX: Repel by winding the music box before it reaches critical depth.</label>
-<label class="tile"><input type="checkbox" id="moduleFlash"> FLASHLIGHT REPEL: Flash the animatronic in its current location.</label>
+<div class="slider-card"><label for="buildSilhouette">BODY SHAPE</label><select id="buildSilhouette"><option value="bear">Bear-like</option><option value="bunny">Rabbit-like</option><option value="fox">Fox-like</option><option value="bird">Bird-like</option><option value="endo">Endoskeleton</option><option value="shadow">Shadow figure</option><option value="custom">Other / custom</option></select></div>
+<div class="slider-card"><label for="buildBehavior">MOVEMENT BEHAVIOR</label><select id="buildBehavior"><option value="patrol">Patrol</option><option value="stalk">Stalk</option><option value="guard">Guard a location</option></select></div>
+<div class="slider-card"><label for="buildPreferredRoom">PREFERRED LOCATION</label><select id="buildPreferredRoom"><option value="random">Random hallway / room</option><option value="left">Left hallway</option><option value="right">Right hallway</option><option value="closet">Closet</option><option value="bed">Bed</option></select></div>
+</div>
+<div class="slider-grid color-grid">
+<div class="slider-card"><label for="buildBodyColor">BODY COLOR</label><input type="color" id="buildBodyColor" value="#5a4636"></div>
+<div class="slider-card"><label for="buildEyeColor">EYE COLOR</label><input type="color" id="buildEyeColor" value="#ff1e1e"></div>
+<div class="slider-card"><label for="buildAccentColor">ACCENT COLOR</label><input type="color" id="buildAccentColor" value="#c49a65"></div>
+</div>
+<h3>GAMEPLAY MECHANICS</h3>
+<div class="slider-grid module-grid">
+<label class="tile"><input type="checkbox" id="moduleMusic"> MUSIC BOX: Winding the music box prevents the song from reaching critical depth.</label>
+<label class="tile"><input type="checkbox" id="moduleFlash" checked> FLASHLIGHT REPEL: Flash the animatronic in its current location.</label>
 <label class="tile"><input type="checkbox" id="moduleDoor"> DOOR CLOSE: Close the matching hallway door to repel it.</label>
-<label class="tile"><input type="checkbox" id="moduleSanity"> SANITY STAGES: Trigger warning, static/appearance, and critical stages at configurable sanity percentages.</label></div>
-<div class="slider-grid"><div class="slider-card"><label for="sanityWarnAt">WARNING AT SANITY %</label><input type="number" id="sanityWarnAt" min="1" max="100" value="70"></div><div class="slider-card"><label for="sanityAppearAt">APPEAR / STATIC AT %</label><input type="number" id="sanityAppearAt" min="1" max="100" value="50"></div><div class="slider-card"><label for="sanityFatalAt">CRITICAL STAGE AT %</label><input type="number" id="sanityFatalAt" min="1" max="100" value="35"></div></div>
-<h3>ANIMATRONIC STATS</h3><div class="slider-grid"><div class="slider-card"><label for="buildSpeed">SPEED <span id="buildSpeedValue">10</span></label><input type="range" id="buildSpeed" min="1" max="20" value="10"></div><div class="slider-card"><label for="buildAgility">AGILITY <span id="buildAgilityValue">10</span></label><input type="range" id="buildAgility" min="1" max="20" value="10"></div><div class="slider-card"><label for="buildAwareness">AWARENESS <span id="buildAwarenessValue">10</span></label><input type="range" id="buildAwareness" min="1" max="20" value="10"></div><div class="slider-card"><label for="buildDifficulty">DIFFICULTY <span id="buildDifficultyValue">10</span></label><input type="range" id="buildDifficulty" min="1" max="20" value="10"></div></div>
-<button data-action="builder-create">CREATE ANIMATRONIC</button><p id="builderMessage" class="message"></p><div id="builtList" class="section-grid"></div><div class="back-row"><button data-action="extras">BACK TO EXTRAS</button></div></section>
+<label class="tile"><input type="checkbox" id="moduleSanity"> SANITY STAGES: Trigger warning, appearance/static, and critical stages at chosen sanity levels.</label>
+</div>
+<div class="slider-grid">
+<div class="slider-card"><label for="sanityWarnAt">WARNING AT SANITY %</label><input type="number" id="sanityWarnAt" min="1" max="100" value="70"></div>
+<div class="slider-card"><label for="sanityAppearAt">APPEAR / STATIC AT %</label><input type="number" id="sanityAppearAt" min="1" max="100" value="50"></div>
+<div class="slider-card"><label for="sanityFatalAt">CRITICAL STAGE AT %</label><input type="number" id="sanityFatalAt" min="1" max="100" value="35"></div>
+</div>
+<h3>DIFFICULTY & MOVEMENT</h3>
+<div class="slider-grid">
+<div class="slider-card"><label for="buildSpeed">SPEED <span id="buildSpeedValue">2</span></label><input type="range" id="buildSpeed" min="1" max="5" value="2"></div>
+<div class="slider-card"><label for="buildAgility">AGILITY <span id="buildAgilityValue">10</span></label><input type="range" id="buildAgility" min="1" max="20" value="10"></div>
+<div class="slider-card"><label for="buildAwareness">AWARENESS <span id="buildAwarenessValue">10</span></label><input type="range" id="buildAwareness" min="1" max="20" value="10"></div>
+<div class="slider-card"><label for="buildDifficulty">DIFFICULTY <span id="buildDifficultyValue">10</span></label><input type="range" id="buildDifficulty" min="1" max="20" value="10"></div>
+</div>
+<button type="button" data-action="builder-create">CREATE MANUAL ANIMATRONIC</button>
+<p id="builderMessage" class="message"></p>
+</div>
+<h3>SAVED CUSTOM ANIMATRONICS</h3>
+<div id="builtList" class="section-grid"></div>
+<div class="back-row"><button data-action="extras">BACK TO EXTRAS</button></div>
+</section>
 <section class="panel hidden" id="customScreen"><h2>CUSTOM NIGHT</h2><p class="subtle">Set each animatronic's AI from 0 to 20. AI 0 means inactive. Nightmare Golden Freddy and Nightmare Paperpals are selectable too: Golden Freddy appears in a random location, while the Paperpals launch Buddy at your current location. Survive with all eight standard animatronics at AI 20 to earn the challenge achievement.</p><div id="customSliders" class="slider-grid"></div><button data-action="custom-start">START CUSTOM NIGHT</button><div class="back-row"><button data-action="extras">BACK TO EXTRAS</button></div></section>
   <div id="night6Distortion" aria-hidden="true"></div><section class="panel hidden" id="endScreen"><div class="center"><h2 id="endTitle">NIGHT OVER</h2><p id="endText" class="subtle"></p><div class="stats-row"><div class="stat"><b id="endTime">0:00</b><span>TIME SURVIVED</span></div><div class="stat"><b id="endNight">1</b><span>NIGHT</span></div><div class="stat"><b id="endSanity">100%</b><span>SANITY LEFT</span></div></div><div id="bonusBoxArea" class="hidden"><p id="bonusBoxMessage">you survived my nightmare, but could you survive your fate?</p><p id="bonusBoxProgress" class="small">A strange box is waiting...</p><button data-action="bonus-box" id="bonusBoxButton" aria-label="Press the locked mystery box"><span class="box-lock" aria-hidden="true"></span><span class="box-label">MYSTERY BOX · LOCKED</span></button></div><button data-action="retry-night">TRY AGAIN</button><button data-action="night-select">NIGHT SELECT</button><button data-action="menu">BACK TO MAIN MENU</button></div></section>
   <div id="gameRoot" class="game hidden" aria-label="Night gameplay">
