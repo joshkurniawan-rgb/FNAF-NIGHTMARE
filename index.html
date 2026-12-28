@@ -515,14 +515,16 @@ function normalizeAnimatronicSpec(raw,prompt='',source='AI'){
  const validBehaviors=['patrol','stalk','guard'];
  const validRooms=['random','main','left','right','closet','bed'];
  const validEars=['none','round','short','long','pointed'];
- const validMouths=['grin','beak','jaw','stitches','plain','dark'];
+ const validMouths=['grin','beak','jaw','stitches','plain','dark','teeth'];
  const validAppendages=['wings','cables','extraArms','spiderLegs','tail','horns','antennae'];
  const validMarkings=['stripes','cracks','spots','patches'];
  const validMaterials=['metal','fabric','plastic','shadow','mixed'];
+ const validAccessories=['topHat','bowTie','tie','muzzle','mask','chestPlate','visor'];
  const modules=Array.isArray(x.modules)?[...new Set(x.modules.filter(m=>BUILDER_MODULES.includes(m)))]:[];
  if(!modules.length)modules.push('flashlight');
  const appendages=Array.isArray(x.appendages)?[...new Set(x.appendages.filter(a=>validAppendages.includes(a)))]:validAppendages.includes(x.appendages)?[x.appendages]:[];
  const markingPatterns=Array.isArray(x.markingPatterns)?[...new Set(x.markingPatterns.filter(m=>validMarkings.includes(m)))]:Array.isArray(x.markings)?[...new Set(x.markings.filter(m=>validMarkings.includes(m)))]:validMarkings.includes(x.markingPattern)?[x.markingPattern]:[];
+ const accessories=Array.isArray(x.accessories)?[...new Set(x.accessories.filter(a=>validAccessories.includes(a)))]:validAccessories.includes(x.accessories)?[x.accessories]:[];
  let preferredRoom=validRooms.includes(x.preferredRoom)?x.preferredRoom:'random';
  if(modules.includes('door')&&!['left','right'].includes(preferredRoom))preferredRoom='random';
  else if(modules.includes('musicBox'))preferredRoom='bed';
@@ -542,6 +544,7 @@ function normalizeAnimatronicSpec(raw,prompt='',source='AI'){
   appendages,
   markingPatterns,
   markingPattern:markingPatterns.join(', ')||'none',
+  accessories,
   material:validMaterials.includes(x.material)?x.material:'mixed',
   bodyColor:safeColor(x.bodyColor,'#5a4636'),
   eyeColor:safeColor(x.eyeColor,'#ff1e1e'),
@@ -603,17 +606,25 @@ function fallbackGenerateAnimatronic(playerPrompt){
  if(/\bcracks?\b|\bcracked\b/i.test(low))markingPatterns.push('cracks');
  if(/\bspots?\b|\bspotted\b/i.test(low))markingPatterns.push('spots');
  if(/\bpatches\b|\bpatched\b|\btorn suit\b/i.test(low))markingPatterns.push('patches');
+ const accessories=[];
+ if(/\btop[- ]hat\b|\btop hat\b/i.test(low))accessories.push('topHat');
+ if(/\bbow[- ]?tie\b/i.test(low))accessories.push('bowTie');
+ else if(/\bneck ?tie\b/i.test(low))accessories.push('tie');
+ if(/\bmuzzle\b/i.test(low))accessories.push('muzzle');
+ if(/\bmask\b|\bfaceplate\b/i.test(low))accessories.push('mask');
+ if(/\bchest plate\b|\bchest armor\b/i.test(low))accessories.push('chestPlate');
+ if(/\bvisor\b/i.test(low))accessories.push('visor');
  const oneEye=/\b(?:one|single)\b(?:\s+\w+){0,4}\s+\beyes?\b|\bone-eyed\b/i.test(low);
  const threeEyes=/\bthree\b(?:\s+\w+){0,3}\s+\beyes?\b/i.test(low);
  const noEyes=/\bno eyes\b|\beyeless\b/i.test(low);
  const earStyle=/earless|no ears/i.test(low)?'none':/long(?:\s+\w{1,12}){0,2}\s+ears?/i.test(low)?'long':/round ears/i.test(low)?'round':/pointed ears/i.test(low)?'pointed':silhouette==='bunny'?'long':silhouette==='fox'?'pointed':silhouette==='bear'?'round':'short';
- const mouthStyle=/beak/i.test(low)?'beak':/stitched mouth|sewn mouth|stitches/i.test(low)?'stitches':/metal jaw|mechanical jaw|wide jaw/i.test(low)?'jaw':/grin|smile/i.test(low)?'grin':/no mouth|mouthless/i.test(low)?'plain':'dark';
+ const mouthStyle=/beak/i.test(low)?'beak':/stitched mouth|sewn mouth|stitches/i.test(low)?'stitches':/metal jaw|mechanical jaw|wide jaw/i.test(low)?'jaw':/sharp teeth|rows? of teeth|toothy|teeth/i.test(low)?'teeth':/grin|smile/i.test(low)?'grin':/no mouth|mouthless/i.test(low)?'plain':'dark';
  const material=/fabric|cloth|plush|stuffed/i.test(low)?'fabric':/metal|rust|rusty|steel|iron/i.test(low)?'metal':/plastic|polymer/i.test(low)?'plastic':/shadow|smoke|darkness/i.test(low)?'shadow':'mixed';
  const shapeName=silhouette==='custom'?'Animatronic':silhouette[0].toUpperCase()+silhouette.slice(1);
  return normalizeAnimatronicSpec({
   name:named?.[1]?.replace(/\b(?:animatronic|animatronic that)\b/ig,'').trim()||'Custom '+shapeName,
   type:/phantom/i.test(low)?'Phantom':/shadow/i.test(low)?'Shadow':/endoskeleton|endo\b/i.test(low)?'Endoskeleton':/fazbear|freddy|bonnie|foxy|chica/i.test(low)?'Fazbear':'Other',
-  visualDescription:p,silhouette,earStyle,eyeCount:noEyes?0:threeEyes?3:oneEye?1:2,mouthStyle,appendages,markingPatterns,material,bodyColor,eyeColor,accentColor,speed,behavior,preferredRoom,
+  visualDescription:p,silhouette,earStyle,eyeCount:noEyes?0:threeEyes?3:oneEye?1:2,mouthStyle,appendages,markingPatterns,accessories,material,bodyColor,eyeColor,accentColor,speed,behavior,preferredRoom,
   modules:modules.length?modules:['flashlight'],sanityStages:stages,
   attackCue:/bell|chime|ring/i.test(low)?'A bell-like cue rings before the animatronic approaches.':'A mechanical sound signals its approach.',
   counterHint:modules.includes('musicBox')?'Return to the bed and wind the music box before it reaches critical depth.':modules.includes('door')?'Close the matching hallway door when it appears.':modules.includes('sanity')?'Keep sanity above the configured critical threshold.':'Flash the flashlight at it when it appears.'
@@ -643,14 +654,14 @@ async function generateAnimatronic(playerPrompt){
 }
 function customAnimatronicSvg(spec,mini=false){
  const x=normalizeAnimatronicSpec(spec,spec?.prompt||'',spec?.source||'AI');
- const head=x.silhouette,apps=Array.isArray(x.appendages)?x.appendages:[],marks=Array.isArray(x.markingPatterns)?x.markingPatterns:(x.markingPattern&&x.markingPattern!=='none'?[x.markingPattern]:[]);
+ const head=x.silhouette,apps=Array.isArray(x.appendages)?x.appendages:[],marks=Array.isArray(x.markingPatterns)?x.markingPatterns:(x.markingPattern&&x.markingPattern!=='none'?[x.markingPattern]:[]),accessories=Array.isArray(x.accessories)?x.accessories:[];
  const svgKey=(mini?'mini-':'full-')+String(x.id||x.name||'custom').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,20);
  const bodyFill=x.material==='shadow'?'#100d17':x.bodyColor;
  const ears=x.earStyle==='none'?'':x.earStyle==='long'?'<path d="M73 68 Q60 3 80 13 L91 65Z M109 65 Q124 2 139 14 L126 70Z" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5"/>':x.earStyle==='pointed'?'<path d="M69 72 L62 24 L92 57Z M111 57 L141 23 L133 73Z" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5"/>':x.earStyle==='round'?'<circle cx="72" cy="57" r="19" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5"/><circle cx="128" cy="57" r="19" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5"/>':'<path d="M70 70 L67 44 L91 63Z M109 63 L133 44 L130 70Z" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="4"/>';
  const headShape=head==='bear'?'M66 62 Q66 43 84 43 Q100 31 116 43 Q136 43 136 64 L139 100 Q139 131 101 133 Q62 131 61 100Z':head==='bunny'?'M64 65 Q65 43 100 43 Q137 43 137 65 L137 111 Q137 137 101 138 Q64 137 64 111Z':head==='fox'?'M62 71 L79 46 L100 55 L123 46 L140 71 L132 118 Q101 144 69 118Z':head==='bird'?'M63 69 Q100 34 137 69 L132 121 Q100 143 68 121Z':head==='shadow'?'M72 57 Q101 31 130 57 L122 122 Q100 142 78 122Z':head==='spider'?'M68 74 Q100 38 132 74 Q144 116 100 132 Q56 116 68 74Z':'M66 60 L78 43 L122 43 L137 61 L132 128 L68 128Z';
  const eyePositions=x.eyeCount===0?[]:x.eyeCount===1?[100]:x.eyeCount===3?[77,100,123]:[85,116];
  const eyes=eyePositions.map(cx=>'<ellipse cx="'+cx+'" cy="88" rx="7" ry="10" fill="'+x.eyeColor+'" filter="url(#gl-'+svgKey+')"/>').join('');
- const mouth=x.mouthStyle==='plain'?'':x.mouthStyle==='beak'?'<path d="M88 106 L112 106 L100 129Z" fill="'+x.accentColor+'" stroke="#120d16" stroke-width="3"/>':x.mouthStyle==='jaw'?'<path d="M78 104 L122 104 L119 127 L81 127Z" fill="#17131c" stroke="'+x.accentColor+'" stroke-width="4"/><path d="M85 105 V115 M95 105 V117 M105 105 V117 M115 105 V115" stroke="'+x.accentColor+'" stroke-width="3"/>':x.mouthStyle==='stitches'?'<path d="M82 112 Q100 124 118 112 M88 108 L92 117 M99 111 L101 121 M110 109 L108 118" stroke="'+x.accentColor+'" stroke-width="4" fill="none"/>':x.mouthStyle==='grin'?'<path d="M78 108 Q100 139 122 108" stroke="'+x.accentColor+'" stroke-width="5" fill="#17131c"/>':'<path d="M82 110 Q101 124 120 110" stroke="'+x.accentColor+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ const mouth=x.mouthStyle==='plain'?'':x.mouthStyle==='beak'?'<path d="M88 106 L112 106 L100 129Z" fill="'+x.accentColor+'" stroke="#120d16" stroke-width="3"/>':x.mouthStyle==='jaw'?'<path d="M78 104 L122 104 L119 127 L81 127Z" fill="#17131c" stroke="'+x.accentColor+'" stroke-width="4"/><path d="M85 105 V115 M95 105 V117 M105 105 V117 M115 105 V115" stroke="'+x.accentColor+'" stroke-width="3"/>':x.mouthStyle==='stitches'?'<path d="M82 112 Q100 124 118 112 M88 108 L92 117 M99 111 L101 121 M110 109 L108 118" stroke="'+x.accentColor+'" stroke-width="4" fill="none"/>':x.mouthStyle==='grin'?'<path d="M78 108 Q100 139 122 108" stroke="'+x.accentColor+'" stroke-width="5" fill="#17131c"/>':x.mouthStyle==='teeth'?'<path d="M78 108 Q100 139 122 108 L118 126 L82 126Z" fill="#19131d" stroke="'+x.accentColor+'" stroke-width="4"/><path d="M86 112 L90 121 L94 113 L100 123 L106 113 L110 121 L114 112" fill="none" stroke="#f3e6d4" stroke-width="4"/>':'<path d="M82 110 Q101 124 120 110" stroke="'+x.accentColor+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
  const appendages=[
   apps.includes('wings')?'<path d="M68 140 Q18 88 22 157 Q43 180 74 172 M132 140 Q182 88 178 157 Q157 180 126 172" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5"/>':'',
   apps.includes('cables')?'<g fill="none" stroke="'+x.accentColor+'" stroke-width="7" stroke-linecap="round"><path d="M70 151 Q12 160 32 217 Q43 231 50 209 M130 151 Q188 160 168 217 Q157 231 150 209"/><path d="M87 198 Q55 223 71 245 M113 198 Q145 223 129 245"/></g>':'',
@@ -666,10 +677,21 @@ function customAnimatronicSvg(spec,mini=false){
   marks.includes('spots')?'<g fill="'+x.accentColor+'"><circle cx="80" cy="151" r="5"/><circle cx="119" cy="166" r="6"/><circle cx="91" cy="186" r="4"/></g>':'',
   marks.includes('patches')?'<path d="M75 147 L91 143 L94 162 L77 166Z M111 174 L129 168 L132 187 L113 191Z" fill="'+x.accentColor+'" opacity=".75"/>':''
  ].join('');
+ const faceAccessories=[
+  accessories.includes('topHat')?'<path d="M78 45 L82 12 L118 12 L122 45Z" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="4"/><path d="M67 47 L133 47 L129 55 L71 55Z" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="4"/>':'',
+  accessories.includes('muzzle')?'<ellipse cx="100" cy="105" rx="26" ry="17" fill="'+x.accentColor+'" stroke="#17131c" stroke-width="3"/>':'',
+  accessories.includes('mask')?'<path d="M66 72 Q100 57 134 72 L130 115 Q100 133 70 115Z" fill="none" stroke="'+x.accentColor+'" stroke-width="5" stroke-dasharray="5 3"/>':'',
+  accessories.includes('visor')?'<path d="M70 79 L130 79 L125 101 L75 101Z" fill="'+x.accentColor+'" opacity=".38" stroke="'+x.accentColor+'" stroke-width="3"/>':''
+ ].join('');
+ const chestAccessories=[
+  accessories.includes('bowTie')?'<path d="M91 139 L75 130 L75 151 L91 146 L100 139 L109 146 L125 151 L125 130 L109 139Z" fill="'+x.accentColor+'" stroke="#17131c" stroke-width="2"/>':'',
+  accessories.includes('tie')?'<path d="M91 133 L109 133 L105 146 L114 174 L100 185 L86 174 L95 146Z" fill="'+x.accentColor+'" stroke="#17131c" stroke-width="2"/>':'',
+  accessories.includes('chestPlate')?'<path d="M79 153 L121 153 L128 192 L72 192Z" fill="'+x.accentColor+'" opacity=".65" stroke="'+x.accentColor+'" stroke-width="4"/>':''
+ ].join('');
  const legs=head==='spider'||apps.includes('spiderLegs')?'':'<path d="M79 181 L76 231 L93 231 L100 187 L107 187 L111 231 L129 231 L121 181" fill="'+bodyFill+'" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>';
  const arms='<path d="M64 140 L38 180 L49 190 L78 164 M136 140 L162 180 L151 190 L122 164" fill="none" stroke="'+bodyFill+'" stroke-width="15" stroke-linecap="round"/>';
  const beak=head==='bird'&&x.mouthStyle!=='beak'?'<path d="M87 91 L113 91 L100 108Z" fill="'+x.accentColor+'"/>':'';
- return '<svg viewBox="0 0 200 250" role="img" aria-label="'+esc(x.name)+' custom animatronic" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg-'+svgKey+'" x1="0" x2="1"><stop offset="0" stop-color="#09070e"/><stop offset=".45" stop-color="'+bodyFill+'"/><stop offset="1" stop-color="#08060c"/></linearGradient><filter id="gl-'+svgKey+'"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="100" cy="237" rx="62" ry="8" fill="#000" opacity=".55"/>'+appendages+ears+legs+arms+'<path d="M74 128 L126 128 L140 204 L60 204Z" fill="url(#cg-'+svgKey+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>'+markings+'<path d="'+headShape+'" fill="url(#cg-'+svgKey+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>'+eyes+beak+mouth+'<path d="M76 151 L124 151" stroke="'+x.accentColor+'" stroke-width="4" opacity=".65"/><circle cx="100" cy="169" r="6" fill="'+x.eyeColor+'" opacity=".9"/><path d="M68 204 L132 204" stroke="'+x.accentColor+'" stroke-width="5"/></svg>';
+ return '<svg viewBox="0 0 200 250" role="img" aria-label="'+esc(x.name)+' custom animatronic" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg-'+svgKey+'" x1="0" x2="1"><stop offset="0" stop-color="#09070e"/><stop offset=".45" stop-color="'+bodyFill+'"/><stop offset="1" stop-color="#08060c"/></linearGradient><filter id="gl-'+svgKey+'"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="100" cy="237" rx="62" ry="8" fill="#000" opacity=".55"/>'+appendages+ears+faceAccessories+legs+arms+'<path d="M74 128 L126 128 L140 204 L60 204Z" fill="url(#cg-'+svgKey+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>'+markings+chestAccessories+'<path d="'+headShape+'" fill="url(#cg-'+svgKey+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>'+eyes+beak+mouth+'<path d="M76 151 L124 151" stroke="'+x.accentColor+'" stroke-width="4" opacity=".65"/><circle cx="100" cy="169" r="6" fill="'+x.eyeColor+'" opacity=".9"/><path d="M68 204 L132 204" stroke="'+x.accentColor+'" stroke-width="5"/></svg>';
 }
 
 function renderAIGeneratedPreview(spec){
