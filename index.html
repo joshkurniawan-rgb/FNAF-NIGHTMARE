@@ -317,7 +317,7 @@ document.addEventListener('click',e=>{const control=e.target.closest('button');i
 function soundLose(){stopAmbience();[130,98,73,48].forEach((v,i)=>setTimeout(()=>tone(v,.38,'sawtooth',.09),i*190));}
 const $=id=>document.getElementById(id);const screens=['authScreen','welcomeScreen','mainMenu','nightSelect','extrasScreen','achievementsScreen','dexScreen','leaderboardScreen','settingsScreen','plushtrapScreen','bossRushScreen','deeDeeScreen','builderScreen','customScreen','endScreen'];
 const PROFILE_KEY='fnafNightmareProfilesV3',LOCAL_BOARD_KEY='fnafNightmareLocalBoardV3';
-let player={id:'guest',name:'Guest',guest:true};let authMode='signup';let lastCloudBackupAt=0;let soundOn=true;let screen='authScreen';let game=null;let gameTimer=null;let spotTimer=null;let extraTimer=null;let currentBoard='wins';let customAI={endo01:0,endo02:0,toyFoxy:0,ballora:0,springtrap:0,ennard:0,nightmare:0,xor:0,golden:0,paperpals:0};let extras={plush:null,boss:null};
+let player={id:'guest',name:'Guest',guest:true};let authMode='signup';let lastCloudBackupAt=0;let soundOn=true;let screen='authScreen';let game=null;let gameTimer=null;let spotTimer=null;let extraTimer=null;let currentBoard='wins';let customAI={endo01:0,endo02:0,toyFoxy:0,ballora:0,springtrap:0,ennard:0,nightmare:0,xor:0,golden:0,paperpals:0};let extras={plush:null,boss:null};let builderMode='ai';let generatedAnimatronicDraft=null;let aiBuilderBusy=false;
 const ACHIEVEMENTS=[
 {id:'welcome',name:'WELCOME',desc:'Play FNAF: NIGHTMARE for the first time.'},{id:'insomnia',name:'INSOMNIA',desc:'Complete Night 3.'},{id:'nightmare_conquered',name:'NIGHTMARE CONQUERED',desc:'Complete Night 6.'},{id:'changed_fate',name:'CHANGED FATE',desc:'Beat Bonus Night.'},{id:'its_not_me',name:'IT’S NOT ME',desc:'Encounter Nightmare Golden Freddy during a main night.'},{id:'completed_fnafdex',name:'COMPLETED FNAFDEX',desc:'Discover every entry in the FNAFdex.'},{id:'fun_seeker',name:'FUN SEEKER',desc:'Beat every minigame.'},{id:'epic_adventure',name:'THE EPIC ADVENTURE',desc:'Defeat Tree Ent in Plushtrap’s Adventure.'},{id:'animation_man',name:'YOU BEAT THE ANIMATION MAN! HAHAHAHA! NO LAUGHS? :(',desc:'Defeat Animdude in Boss Rush.'},{id:'playtime',name:'PLAYTIME',desc:'Complete Nightmare Dee Dee’s Night.'},{id:'nightmare_champ',name:'FNAF:NIGHTMARE CHAMP',desc:'Beat Custom Night with every standard animatronic set to AI 20.'},{id:'all_achievements',name:'50/40 UCN PLAYER',desc:'Unlock every other achievement.'},{id:'toilet',name:'BUT THERE IS NO TOILET?',desc:'Discover the rare flush sound during Night 6.'},{id:'sanity_keeper',name:'SANITY KEEPER',desc:'Keep your sanity between 71% and 100% for the entire game.'},{id:'certified_builder',name:'CERTIFIED BUILDER',desc:'Create your first animatronic in Animatronic Builder.'},{id:'paper_boom',name:'PAPER BOOM',desc:'Survive the rare combined attack of the Paperpals.'}];
 const DEX=[
@@ -503,12 +503,180 @@ function scheduleDeeThreats(){if(!game.deeMode||game.deeEnraged)return;const mis
 function tickDeeNight(){if(game.deeEnraged){if(!game.deeLocation&&game.seconds>=game.deeTeleportAt){game.deeLocation=['left','right','closet','bed','main'][Math.floor(Math.random()*5)];game.log='Dee Dee teleported. Find her in the '+game.deeLocation.toUpperCase()+'.';renderGame();if(game.deeLocation===game.room){startDeeFishing();return;}}return;}if(game.seconds>=game.deeNextSummon)scheduleDeeThreats();if(game.deeRoster.length&&game.seconds>=(game.deeNextThreatCheck||30)){const ready=game.deeRoster.filter(id=>id!=='deedee'&&!game.threats.some(t=>t.id===id));if(ready.length){const id=ready[Math.floor(Math.random()*ready.length)],loc=deeRoomFor(id),ai=Number(game.ai[id]||1);spawnThreat(id,loc,Math.max(5,20-ai*.55),'An animatronic from Dee Dee\'s roster is approaching from another location. AI '+ai+'.');}game.deeNextThreatCheck=game.seconds+12;}}
 function enrageDee(){game.deeEnraged=true;game.deeRoster.push('deedee');game.threats=game.threats.filter(t=>t.id!=='deedee');game.deeLocation=null;game.deeTeleportAt=game.seconds+6;game.log='Dee Dee is furious! She joined the roster and stopped summoning and raising AI.';tone(90,.5,'sawtooth');renderGame();}
 function startDeeFishing(){game.deeLocation=null;game.deeFishingActive=true;const grid=$('deeFishingGrid');grid.innerHTML='';const town=[['🚲','BICYCLE'],['🚗','CAR'],['🏪','PIZZERIA'],['🍕','PIZZA'],['🛵','SCOOTER'],['🚙','VAN'],['🏠','HOUSE'],['🌳','TREE'],['🪧','SIGN'],['🚌','BUS'],['🚦','TRAFFIC LIGHT'],['🏬','SHOP'],['🌷','FLOWERS'],['🛝','PLAYGROUND'],['🚕','TAXI'],['🏡','COTTAGE'],['🛴','SCOOTER'],['🍦','ICE CREAM'],['📮','MAILBOX'],['🎠','CAROUSEL']];const rod=Math.floor(Math.random()*town.length);const order=town.map((item,index)=>({item,index})).sort(()=>Math.random()-.5);order.forEach(({item,index})=>{const b=document.createElement('button');b.type='button';b.className='dee-pixel-object';b.setAttribute('aria-label','Search '+item[1]);const sprite=document.createElement('span');sprite.className='dee-sprite';sprite.textContent=index===rod?'🎣':item[0];const label=document.createElement('span');label.className='dee-label';label.textContent=item[1];b.append(sprite,label);b.addEventListener('click',()=>{if(index!==rod){b.classList.add('found');b.disabled=true;$('deeFishingStatus').textContent='Just a '+item[1].toLowerCase()+'. Keep searching the pink town!';return;}b.classList.add('rod-found');sprite.textContent='🎣';game.deeFishingActive=false;game.deeCalmCount++;$('deeFishingStatus').textContent='YOU FOUND THE FISHING ROD!';setTimeout(()=>{$('deeFishingModal').classList.add('hidden');if(game.deeCalmCount>=4){game.deeEnraged=false;game.deeStage=1;game.deeNextSummon=game.seconds+12;game.deeRoster=game.deeRoster.filter(id=>id!=='deedee');game.log='Dee Dee calmed down and resumed summoning and AI increases.';game.threats=game.threats.filter(t=>t.id!=='deedee');game.deeCalmCount=0;}else{game.deeTeleportAt=game.seconds+12;game.log='Fishing rod found! Dee Dee is still enraged ('+game.deeCalmCount+'/4).';}renderGame();},550);});grid.appendChild(b);});$('deeFishingStatus').textContent='SEARCH '+(game.deeCalmCount+1)+' OF 4 — THE FISHING ROD MOVES EVERY ROUND!';$('deeFishingModal').classList.remove('hidden');}
-function updateBuilderPreview(){const parts=[['HEAD',$('buildHead').value],['TORSO',$('buildTorso').value],['ARMS',$('buildArms').value],['LEGS',$('buildLegs').value]];$('builderPreview').textContent=parts.map(x=>x[0]+': '+x[1]).join('  |  ');$('builderPreview').style.whiteSpace='normal';$('builderPreview').style.fontSize='13px';}
-['buildHead','buildTorso','buildArms','buildLegs'].forEach(id=>$(id).addEventListener('change',updateBuilderPreview));
-function renderBuilder(){updateBuilderPreview();const list=loadProfile().builder||[];$('builtList').innerHTML=list.map((x,i)=>'<article class="tile"><strong>'+esc(x.name)+'</strong><p>'+esc(x.type)+' · SPEED '+x.speed+' · AGILITY '+x.agility+' · AWARENESS '+x.awareness+' · AI '+x.difficulty+'</p><p>HEAD: '+esc(x.parts?.head||'—')+' · TORSO: '+esc(x.parts?.torso||'—')+' · ARMS: '+esc(x.parts?.arms||'—')+' · LEGS: '+esc(x.parts?.legs||'—')+'</p><p>MODULES: '+esc((x.modules||[]).join(', ')||'None')+'</p><button data-action="builder-toggle" data-index="'+i+'">'+(x.enabledInCustomNight?'DISABLE IN CUSTOM NIGHT':'ENABLE IN CUSTOM NIGHT')+'</button></article>').join('')||'<p class="small">No custom animatronics created yet.</p>';}
+const BUILDER_MODULES=['musicBox','flashlight','door','sanity'];
+const BUILDER_COLORS={red:'#a83232',crimson:'#9d2424',rust:'#8b2e2e',orange:'#c66a24',amber:'#d18b28',gold:'#c9a227',golden:'#c9a227',yellow:'#d6bd31',green:'#25834b',lime:'#6cba3c',teal:'#218b83',cyan:'#39aab4',blue:'#3569ad',navy:'#243b68',purple:'#75439b',violet:'#7847ad',pink:'#bf6599',magenta:'#a73d7a',white:'#d9d5cf',silver:'#9da4aa',gray:'#77777d',grey:'#77777d',black:'#24232a',brown:'#5a4636',bronze:'#96643a'};
+function clampNumber(value,min,max,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
+function safeColor(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():fallback;}
+function normalizeAnimatronicSpec(raw,prompt='',source='AI'){
+ const x=raw&&typeof raw==='object'?raw:{};
+ const validTypes=['Endoskeleton','Fazbear','Phantom','Shadow','Other'];
+ const validShapes=['bear','bunny','fox','bird','shadow','endo','spider','custom'];
+ const validBehaviors=['patrol','stalk','guard'];
+ const validRooms=['random','main','left','right','closet','bed'];
+ const modules=Array.isArray(x.modules)?[...new Set(x.modules.filter(m=>BUILDER_MODULES.includes(m)))]:[];
+ if(!modules.length)modules.push('flashlight');
+ const warning=clampNumber(x.sanityStages?.warning,1,100,70);
+ const appear=clampNumber(x.sanityStages?.appear,1,warning,50);
+ const fatal=clampNumber(x.sanityStages?.fatal,1,appear,35);
+ return{
+  name:String(x.name||'Custom Animatronic').replace(/[<>]/g,'').trim().slice(0,28)||'Custom Animatronic',
+  type:validTypes.includes(x.type)?x.type:'Other',
+  visualDescription:String(x.visualDescription||x.appearance||prompt||'A custom nightmare animatronic.').trim().slice(0,700),
+  silhouette:validShapes.includes(x.silhouette)?x.silhouette:'custom',
+  bodyColor:safeColor(x.bodyColor,'#5a4636'),
+  eyeColor:safeColor(x.eyeColor,'#ff1e1e'),
+  accentColor:safeColor(x.accentColor,'#c49a65'),
+  speed:clampNumber(x.speed,.5,5,2),
+  behavior:validBehaviors.includes(x.behavior)?x.behavior:'patrol',
+  preferredRoom:validRooms.includes(x.preferredRoom)?x.preferredRoom:'random',
+  modules,
+  sanityStages:{warning,appear,fatal},
+  attackCue:String(x.attackCue||'A quiet mechanical sound signals its approach.').trim().slice(0,180),
+  counterHint:String(x.counterHint||'Use the configured mechanic to repel it.').trim().slice(0,220),
+  limitations:Array.isArray(x.limitations)?x.limitations.map(v=>String(v).slice(0,120)).slice(0,6):[],
+  prompt:String(prompt||x.prompt||'').slice(0,1400),
+  source:source==='Manual'?'Manual':'AI'
+ };
+}
+function colorMention(text,defaultColor,pattern){
+ const found=String(text||'').match(pattern);
+ if(!found)return defaultColor;
+ const name=found[1].toLowerCase();
+ return BUILDER_COLORS[name]||defaultColor;
+}
+function fallbackGenerateAnimatronic(playerPrompt){
+ const p=String(playerPrompt||'').trim(),low=p.toLowerCase();
+ const named=p.match(/\b(?:named|called|name is)\s+["“]?([a-z][a-z0-9 _-]{1,24})["”]?(?:[,.!?]|$)/i);
+ const silhouette=/fox|wolf|coyote/i.test(low)?'fox':/rabbit|bunny|hare/i.test(low)?'bunny':/bird|owl|chicken|crow/i.test(low)?'bird':/spider|many legs|eight legs/i.test(low)?'spider':/shadow|dark figure|smoke/i.test(low)?'shadow':/endoskeleton|endo\b|exposed endo/i.test(low)?'endo':/bear|cub/i.test(low)?'bear':'custom';
+ const behavior=/stalk|sneak|follow|quietly|silently|hunt/i.test(low)?'stalk':/guard|protect|waits? at|stay(?:s)? in/i.test(low)?'guard':'patrol';
+ let preferredRoom='random';
+ if(/left (?:hall|hallway)|left side/.test(low))preferredRoom='left';
+ else if(/right (?:hall|hallway)|right side/.test(low))preferredRoom='right';
+ else if(/closet|wardrobe/.test(low))preferredRoom='closet';
+ else if(/\bbed(?:room)?\b/.test(low))preferredRoom='bed';
+ else if(/main room|main office/.test(low))preferredRoom='main';
+ const bodyColor=colorMention(low,'#5a4636',/(?:body|suit|shell|painted|colored|colour(?:ed)?)\D{0,24}(red|crimson|rust|orange|amber|golden|gold|yellow|green|lime|teal|cyan|blue|navy|purple|violet|pink|magenta|white|silver|gray|grey|black|brown|bronze)\b/i)||colorMention(low,'#5a4636',/\b(red|crimson|rust|orange|amber|golden|gold|yellow|green|lime|teal|cyan|blue|navy|purple|violet|pink|magenta|white|silver|gray|grey|black|brown|bronze)\b/i);
+ const eyeColor=colorMention(low,'#ff1e1e',/(?:eye|eyes|eye color|eyes are)\D{0,18}(red|crimson|orange|amber|gold|yellow|green|lime|teal|cyan|blue|purple|violet|pink|white|silver|gray|grey|black)\b/i);
+ const accentColor=colorMention(low,'#c49a65',/(?:accent|markings?|stripes?|bow tie|details?)\D{0,22}(red|crimson|rust|orange|amber|gold|yellow|green|teal|cyan|blue|purple|violet|pink|white|silver|gray|grey|black|brown)\b/i);
+ const modules=[];
+ if(/music box|wind(?:ing)? (?:the )?box|song|melody|music gauge|music depth/i.test(low))modules.push('musicBox');
+ if(/flashlight|flash(?:ing)? (?:a |the )?light|shine (?:a |the )?light|light repel/i.test(low))modules.push('flashlight');
+ if(/close (?:the )?(?:matching )?door|door close|shut (?:the )?door|hallway door/i.test(low))modules.push('door');
+ if(/sanity|los(?:e|ing) (?:your )?mind|mental stability|static at \d|whispers? at \d/i.test(low))modules.push('sanity');
+ const stages={warning:Number(low.match(/warning (?:at|below)\s*(\d{1,3})/)?.[1])||70,appear:Number(low.match(/(?:appear|static) (?:at|below)\s*(\d{1,3})/)?.[1])||50,fatal:Number(low.match(/(?:critical|fatal|jumpscare|game over) (?:at|below)\s*(\d{1,3})/)?.[1])||35};
+ stages.warning=clampNumber(stages.warning,1,100,70);stages.appear=clampNumber(stages.appear,1,stages.warning,50);stages.fatal=clampNumber(stages.fatal,1,stages.appear,35);
+ const speed=/very fast|extremely fast|blinding speed|teleport/i.test(low)?4.5:/fast|quick|rapid/i.test(low)?3.3:/slow|sluggish|heavy footsteps/i.test(low)?1.2:2;
+ return normalizeAnimatronicSpec({
+  name:named?.[1]?.replace(/\b(?:animatronic|animatronic that)\b/ig,'').trim()||'Custom Animatronic',
+  type:/phantom/i.test(low)?'Phantom':/shadow/i.test(low)?'Shadow':/endoskeleton|endo\b/i.test(low)?'Endoskeleton':/fazbear|freddy|bonnie|foxy|chica/i.test(low)?'Fazbear':'Other',
+  visualDescription:p,silhouette,bodyColor,eyeColor,accentColor,speed,behavior,preferredRoom,
+  modules:modules.length?modules:['flashlight'],sanityStages:stages,
+  attackCue:/bell|chime|ring/i.test(low)?'A bell-like cue rings before the animatronic approaches.':'A mechanical sound signals its approach.',
+  counterHint:modules.includes('musicBox')?'Return to the bed and wind the music box before it reaches critical depth.':modules.includes('door')?'Close the matching hallway door when it appears.':modules.includes('sanity')?'Keep sanity above the configured critical threshold.':'Flash the flashlight at it when it appears.'
+ },p,'AI');
+}
+async function generateAnimatronic(playerPrompt){
+ const prompt=String(playerPrompt||'').trim();
+ if(!prompt)throw new Error('Describe your animatronic first.');
+ if(prompt.length>1400)throw new Error('Keep the description under 1,400 characters.');
+ try{
+  if(supabase?.functions?.invoke){
+   const {data,error}=await supabase.functions.invoke('build-animatronic',{body:{prompt}});
+   if(error)throw error;
+   if(!data||typeof data!=='object')throw new Error('The AI service returned an empty result.');
+   return normalizeAnimatronicSpec(data,prompt,'AI');
+  }
+ }catch(error){console.warn('FNAF AI Builder service unavailable; using local prompt parser.',error);}
+ if(window.FNAF_AI_BUILDER_ENDPOINT){
+  try{
+   const res=await fetch(window.FNAF_AI_BUILDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+   if(!res.ok)throw new Error('Builder endpoint returned '+res.status);
+   return normalizeAnimatronicSpec(await res.json(),prompt,'AI');
+  }catch(error){console.warn('Configured AI builder endpoint unavailable.',error);}
+ }
+ return fallbackGenerateAnimatronic(prompt);
+}
+function customAnimatronicSvg(spec,mini=false){
+ const x=normalizeAnimatronicSpec(spec,spec?.prompt||'',spec?.source||'AI');
+ const head=x.silhouette;
+ const ears=head==='bunny'?'<path d="M73 68 Q60 3 80 13 L91 65Z M109 65 Q124 2 139 14 L126 70Z" fill="'+x.bodyColor+'" stroke="'+x.accentColor+'" stroke-width="5"/>':head==='fox'?'<path d="M69 72 L62 24 L92 57Z M111 57 L141 23 L133 73Z" fill="'+x.bodyColor+'" stroke="'+x.accentColor+'" stroke-width="5"/>':head==='bird'?'<path d="M87 86 L111 86 L137 101 L110 111Z" fill="'+x.accentColor+'"/>':head==='spider'?'<g stroke="'+x.accentColor+'" stroke-width="9" stroke-linecap="round" fill="none"><path d="M70 120 L25 91 L12 111 M70 151 L18 170 L13 191 M129 120 L174 91 L188 111 M129 151 L182 170 L188 191"/></g>':'';
+ const headShape=head==='bear'?'M66 62 Q66 43 84 43 Q100 31 116 43 Q136 43 136 64 L139 100 Q139 131 101 133 Q62 131 61 100Z':head==='bunny'?'M64 65 Q65 43 100 43 Q137 43 137 65 L137 111 Q137 137 101 138 Q64 137 64 111Z':head==='fox'?'M62 71 L79 46 L100 55 L123 46 L140 71 L132 118 Q101 144 69 118Z':head==='bird'?'M63 69 Q100 34 137 69 L132 121 Q100 143 68 121Z':head==='shadow'?'M72 57 Q101 31 130 57 L122 122 Q100 142 78 122Z':head==='spider'?'M68 74 Q100 38 132 74 Q144 116 100 132 Q56 116 68 74Z': 'M66 60 L78 43 L122 43 L137 61 L132 128 L68 128Z';
+ const mouth=head==='bird'?'':'<path d="M82 110 Q101 124 120 110" stroke="'+x.accentColor+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ const legs=head==='spider'?'':'<path d="M79 181 L76 231 L93 231 L100 187 L107 187 L111 231 L129 231 L121 181" fill="'+x.bodyColor+'" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/>';
+ const arms='<path d="M64 140 L38 180 L49 190 L78 164 M136 140 L162 180 L151 190 L122 164" fill="none" stroke="'+x.bodyColor+'" stroke-width="15" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 200 250" role="img" aria-label="'+esc(x.name)+' custom animatronic" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg-'+(mini?'mini':'full')+'" x1="0" x2="1"><stop offset="0" stop-color="#09070e"/><stop offset=".45" stop-color="'+x.bodyColor+'"/><stop offset="1" stop-color="#08060c"/></linearGradient><filter id="gl-'+(mini?'mini':'full')+'"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="100" cy="237" rx="62" ry="8" fill="#000" opacity=".55"/>'+ears+legs+arms+'<path d="M74 128 L126 128 L140 204 L60 204Z" fill="url(#cg-'+(mini?'mini':'full')+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/><path d="'+headShape+'" fill="url(#cg-'+(mini?'mini':'full')+')" stroke="'+x.accentColor+'" stroke-width="5" stroke-linejoin="round"/><ellipse cx="85" cy="88" rx="8" ry="11" fill="'+x.eyeColor+'" filter="url(#gl-'+(mini?'mini':'full')+')"/><ellipse cx="116" cy="88" rx="8" ry="11" fill="'+x.eyeColor+'" filter="url(#gl-'+(mini?'mini':'full')+')"/>'+mouth+'<path d="M76 151 L124 151" stroke="'+x.accentColor+'" stroke-width="4" opacity=".65"/><circle cx="100" cy="169" r="6" fill="'+x.eyeColor+'" opacity=".9"/><path d="M68 204 L132 204" stroke="'+x.accentColor+'" stroke-width="5"/></svg>';
+}
+function renderAIGeneratedPreview(spec){
+ const x=normalizeAnimatronicSpec(spec,spec.prompt||'','AI'),p=$('aiBuildPreview');
+ p.innerHTML='<div class="ai-preview-art">'+customAnimatronicSvg(x,true)+'</div><div><h4>'+esc(x.name)+'</h4><p>'+esc(x.visualDescription)+'</p><p><b>Behavior:</b> '+esc(x.behavior)+' · <b>Location:</b> '+esc(x.preferredRoom)+'</p><p><b>Mechanics:</b> '+esc(x.modules.join(', '))+'</p><p><b>Counter:</b> '+esc(x.counterHint)+'</p>'+(x.limitations.length?'<p><b>Notes:</b> '+esc(x.limitations.join('; '))+'</p>':'')+'<div class="builder-actions"><span class="builder-color-dot" style="background:'+x.bodyColor+'"></span><span class="builder-color-dot" style="background:'+x.eyeColor+'"></span><span class="builder-color-dot" style="background:'+x.accentColor+'"></span></div></div>';
+ p.classList.remove('hidden');
+ $('builderSaveGenerated').disabled=false;
+}
+function setBuilderMode(mode){
+ builderMode=mode==='manual'?'manual':'ai';
+ $('aiBuilderPanel').classList.toggle('hidden',builderMode!=='ai');
+ $('manualBuilderPanel').classList.toggle('hidden',builderMode!=='manual');
+ $('builderAiTab').classList.toggle('active',builderMode==='ai');
+ $('builderManualTab').classList.toggle('active',builderMode==='manual');
+}
+async function runAIBuild(){
+ if(aiBuilderBusy)return;
+ const prompt=$('aiBuildPrompt').value.trim();
+ if(!prompt){$('aiBuilderStatus').textContent='Describe your animatronic first.';return;}
+ aiBuilderBusy=true;generatedAnimatronicDraft=null;
+ $('builderGenerateButton').disabled=true;$('builderSaveGenerated').disabled=true;
+ $('aiBuildPreview').classList.add('hidden');$('aiBuilderStatus').textContent='Reading your description and building its FNAF: NIGHTMARE design…';
+ try{
+  const spec=await generateAnimatronic(prompt);
+  generatedAnimatronicDraft=normalizeAnimatronicSpec(spec,prompt,'AI');
+  renderAIGeneratedPreview(generatedAnimatronicDraft);
+  $('aiBuilderStatus').textContent=generatedAnimatronicDraft.source==='AI'&&supabase?.functions?.invoke?'AI design generated. Review it, then create it for Custom Night.':'Offline design generated from your description. A deployed AI endpoint is needed for full natural-language reasoning.';
+ }catch(error){$('aiBuilderStatus').textContent=error?.message||'Could not generate this animatronic.';}
+ finally{aiBuilderBusy=false;$('builderGenerateButton').disabled=false;}
+}
+function builderModulesFromManual(){
+ const modules=[];if($('moduleMusic').checked)modules.push('musicBox');if($('moduleFlash').checked)modules.push('flashlight');if($('moduleDoor').checked)modules.push('door');if($('moduleSanity').checked)modules.push('sanity');return modules;
+}
+function builderSanityStages(){
+ const warning=clampNumber($('sanityWarnAt').value,1,100,70),appear=clampNumber($('sanityAppearAt').value,1,warning,50),fatal=clampNumber($('sanityFatalAt').value,1,appear,35);
+ $('sanityWarnAt').value=warning;$('sanityAppearAt').value=appear;$('sanityFatalAt').value=fatal;return{warning,appear,fatal};
+}
+function createBuilderEntry(spec){
+ const p=loadProfile();p.builder=p.builder||[];
+ const id=String(Date.now())+'-'+Math.floor(Math.random()*10000);
+ const x=normalizeAnimatronicSpec(spec,spec.prompt||'',spec.source||'Manual');
+ const entry={id,...x,agility:clampNumber(spec.agility,1,20,10),awareness:clampNumber(spec.awareness,1,20,10),difficulty:clampNumber(spec.difficulty,1,20,10),enabledInCustomNight:true};
+ p.builder.push(entry);profile=p;saveProfile();renderBuilder();unlock('certified_builder');
+ return entry;
+}
+function saveGeneratedAnimatronic(){
+ if(!generatedAnimatronicDraft)return;
+ const entry=createBuilderEntry({...generatedAnimatronicDraft,prompt:$('aiBuildPrompt').value.trim(),source:'AI'});
+ $('aiBuilderStatus').textContent=entry.name+' was created, saved, and enabled in Custom Night. Set its AI level in Custom Night.';
+ generatedAnimatronicDraft=null;$('builderSaveGenerated').disabled=true;$('aiBuildPreview').classList.add('hidden');$('aiBuildPrompt').value='';
+}
+function createBuilder(){
+ const name=$('buildName').value.trim();
+ if(name.length<2){$('builderMessage').textContent='Enter a name for your animatronic.';return;}
+ const modules=builderModulesFromManual();
+ if(!modules.length){$('builderMessage').textContent='Choose at least one gameplay mechanic.';return;}
+ const spec={
+  name,type:$('buildType').value,visualDescription:$('manualAppearance').value.trim()||'A custom nightmare animatronic designed manually.',
+  silhouette:$('buildSilhouette').value,bodyColor:$('buildBodyColor').value,eyeColor:$('buildEyeColor').value,accentColor:$('buildAccentColor').value,
+  speed:clampNumber($('buildSpeed').value,1,5,2),behavior:$('buildBehavior').value,preferredRoom:$('buildPreferredRoom').value,modules,
+  sanityStages:builderSanityStages(),attackCue:'A mechanical sound signals its approach.',
+  counterHint:modules.includes('musicBox')?'Wind the music box before it reaches critical depth.':modules.includes('door')?'Close its matching hallway door.':modules.includes('sanity')?'Keep sanity above its critical threshold.':'Flash the flashlight at it.',
+  source:'Manual',agility:+$('buildAgility').value,awareness:+$('buildAwareness').value,difficulty:+$('buildDifficulty').value
+ };
+ const entry=createBuilderEntry(spec);
+ $('builderMessage').textContent=entry.name+' was created, saved, and enabled in Custom Night.';
+ $('buildName').value='';$('manualAppearance').value='';renderBuilder();
+}
+function renderBuilder(){
+ const list=loadProfile().builder||[];
+ $('builtList').innerHTML=list.map((x,i)=>'<article class="tile"><div class="builder-saved-card">'+customAnimatronicSvg(x,true)+'<div><strong>'+esc(x.name)+'</strong><p>'+esc(x.source||'Manual')+' · '+esc(x.type||'Other')+' · SPEED '+esc(x.speed)+'</p><p>'+esc(x.visualDescription||'Custom animatronic')+'</p><p><b>Behavior:</b> '+esc(x.behavior||'patrol')+' · <b>Location:</b> '+esc(x.preferredRoom||'random')+'</p><p><b>Modules:</b> '+esc((x.modules||[]).join(', ')||'Default flashlight')+'</p><p><span class="builder-color-dot" style="background:'+safeColor(x.bodyColor,'#5a4636')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.eyeColor,'#ff1e1e')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.accentColor,'#c49a65')+'"></span></p><div class="builder-actions"><button data-action="builder-toggle" data-index="'+i+'">'+(x.enabledInCustomNight?'DISABLE IN CUSTOM NIGHT':'ENABLE IN CUSTOM NIGHT')+'</button><button data-action="builder-delete" data-index="'+i+'">DELETE</button></div></div></div></article>').join('')||'<p class="small">No custom animatronics created yet.</p>';
+}
 ['Speed','Agility','Awareness','Difficulty'].forEach(x=>{const el=$('build'+x);if(el)el.addEventListener('input',e=>$('build'+x+'Value').textContent=e.target.value);});
-function createBuilder(){const name=$('buildName').value.trim();if(name.length<2){$('builderMessage').textContent='Enter a name for your animatronic.';return;}const p=loadProfile();p.builder=p.builder||[];const modules=[];if($('moduleMusic').checked)modules.push('musicBox');if($('moduleFlash').checked)modules.push('flashlight');if($('moduleDoor').checked)modules.push('door');if($('moduleSanity').checked)modules.push('sanity');if(!modules.length){$('builderMessage').textContent='Choose at least one gameplay module so the creation has a working mechanic.';return;}const warn=Math.max(1,Math.min(100,Number($('sanityWarnAt').value)||70)),appear=Math.max(1,Math.min(warn,Number($('sanityAppearAt').value)||50)),fatal=Math.max(1,Math.min(appear,Number($('sanityFatalAt').value)||35));const id=String(Date.now())+'-'+Math.floor(Math.random()*1000);p.builder.push({id,name,type:$('buildType').value,speed:+$('buildSpeed').value,agility:+$('buildAgility').value,awareness:+$('buildAwareness').value,difficulty:+$('buildDifficulty').value,parts:{head:$('buildHead').value,torso:$('buildTorso').value,arms:$('buildArms').value,legs:$('buildLegs').value},modules,sanityStages:{warning:warn,appear,fatal},enabledInCustomNight:true});profile=p;saveProfile();$('buildName').value='';$('builderMessage').textContent='Custom animatronic created, saved, and enabled in Custom Night. Set its AI level in Custom Night when you are ready.';renderBuilder();unlock('certified_builder');}
-function renderCustom(){const standard=[['endo01','Nightmare Endo 01'],['endo02','Nightmare Endo 02'],['toyFoxy','Nightmare Toy Foxy'],['ballora','Nightmare Ballora'],['springtrap','Nightmare Springtrap'],['ennard','Nightmare Ennard'],['nightmare','Nightmare'],['xor','Nightmare XOR'],['golden','Nightmare Golden Freddy'],['paperpals','Nightmare Paperpals']];const custom=(profile.builder||[]).filter(x=>x.enabledInCustomNight).map(x=>['custom_'+x.id,x.name+' · CUSTOM']);const ids=standard.concat(custom);ids.forEach(([id])=>{if(customAI[id]===undefined)customAI[id]=0;});$('customSliders').innerHTML=ids.map(([id,name])=>'<div class="slider-card"><label for="ai-'+id+'">'+esc(name)+' <b id="val-'+id+'">'+customAI[id]+'</b></label><input type="range" min="0" max="20" value="'+customAI[id]+'" id="ai-'+id+'" data-ai="'+id+'"></div>').join('');$('customSliders').querySelectorAll('[data-ai]').forEach(el=>el.addEventListener('input',()=>{customAI[el.dataset.ai]=+el.value;$('val-'+el.dataset.ai).textContent=el.value;}));}
 const LEADERBOARD_SQL=`create table if not exists public.fnaf_leaderboard (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
