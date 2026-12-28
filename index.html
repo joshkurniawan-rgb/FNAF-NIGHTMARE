@@ -144,7 +144,8 @@
    if(mode==='signup'&&!result.data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email, then sign in.';return;}
    if(!result.data.session){message.textContent='Supabase did not return a login session. Check the project authentication settings.';return;}
    message.textContent='Login successful. Loading your player profile…';
-   window.location.reload();
+   window.__fnafAuthenticatedUser=result.data.user;
+   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,name}}));
   }catch(error){
    console.error('FNAF account authentication failed:',error);
    message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
@@ -201,6 +202,16 @@ function authAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-
 
 /* Auth mode switching is wired by the standalone script above. */
 async function setPlayer(user,name){player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);if(supabase){try{const{data,error}=await supabase.from('fnaf_player_saves').select('save_data').eq('user_id',player.id).maybeSingle();if(error)console.warn('Cloud save table unavailable; keeping local/account backup.',error.message);else if(data?.save_data)profile=mergeProfile(profile,data.save_data);}catch(e){console.warn('Cloud save unavailable; keeping local/account backup.',e);}}profile.unlocked.push('welcome');profile.unlocked=[...new Set(profile.unlocked)];if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}saveProfile();lastCloudBackupAt=0;syncLeaderboard(true).catch(()=>{});$('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');}
+window.addEventListener('fnaf-authenticated',async event=>{
+ try{await setPlayer(event.detail.user,event.detail.name);}
+ catch(error){console.error('Could not load player profile:',error);const msg=document.getElementById('authMessage');if(msg)msg.textContent='You signed in, but your player profile could not load. Please try again.';}
+});
+if(window.__fnafAuthenticatedUser){
+ const user=window.__fnafAuthenticatedUser;
+ window.__fnafAuthenticatedUser=null;
+ setPlayer(user).catch(error=>{console.error('Could not restore player profile:',error);});
+}
+
 $('guestButton').addEventListener('click',()=>{player={id:'guest-'+Math.random().toString(36).slice(2),name:'Guest',guest:true};profile=defaultProfile();show('mainMenu');});
 $('continueButton').addEventListener('click',()=>show('mainMenu'));
 $('logoutButton').addEventListener('click',logout);
