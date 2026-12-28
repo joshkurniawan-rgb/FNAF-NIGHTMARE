@@ -45,6 +45,17 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
 .night-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .night-grid button{min-height:75px}
 @media(max-width:650px){.container{min-height:650px;padding:14px}.game-screen{padding:15px}.menu-layout{grid-template-columns:1fr}.menu-art{min-height:180px}.room-actions{grid-template-columns:repeat(2,1fr)}.scene{height:220px}.night-grid{grid-template-columns:repeat(2,1fr)}}
+
+.achievement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin:18px 0;max-height:360px;overflow:auto;padding:3px}
+.achievement-card{border:1px solid #584669;background:rgba(8,6,15,.86);padding:12px;min-height:88px}
+.achievement-card.unlocked{border-color:#9b7bc0;background:rgba(53,35,72,.58);box-shadow:inset 0 0 18px rgba(151,112,190,.12)}
+.achievement-card strong{display:block;color:#e4d6f4;font-size:13px;letter-spacing:1px;margin-bottom:6px}
+.achievement-card p{font-size:11px;line-height:1.5;color:#b8aac8;margin:0}
+.achievement-state{display:block;margin-top:8px;color:#9c8eaa;font-size:10px;letter-spacing:1px}
+.achievement-card.unlocked .achievement-state{color:#d8b8ff}
+@media(max-width:650px){.achievement-list{grid-template-columns:1fr;max-height:390px}}
+
+.achievement-toast{position:fixed;z-index:99;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:14px 20px;background:#20152d;border:1px solid #c3a0e8;color:#f0e4ff;box-shadow:0 0 25px #8b5db6;text-align:center;font-size:12px;letter-spacing:1px;animation:achievementIn .25s ease-out}@keyframes achievementIn{from{opacity:0;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -82,6 +93,14 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
         <p class="small-note">The halls are quiet. That does not mean you are alone.</p>
       </div>
     </div>
+  </section>
+
+  <section id="achievementsScreen" class="game-screen hidden">
+    <div class="game-top"><span>FNAF: NIGHTMARE</span><span id="achievementCount">0 / 15 UNLOCKED</span></div>
+    <h2>ACHIEVEMENTS</h2>
+    <p class="small-note">Some secrets are better left undiscovered. Others must be earned.</p>
+    <div id="achievementList" class="achievement-list"></div>
+    <button class="back-menu">BACK TO MENU</button>
   </section>
   <section id="nightSelect" class="game-screen hidden">
     <h2>SELECT NIGHT</h2><p class="small-note">Choose a night. Survive until 6 AM.</p>
@@ -121,29 +140,56 @@ const $ = id => document.getElementById(id);
 const form=$("accountForm"), displayName=$("displayName"), password=$("password");
 const message=$("message"), submitButton=$("submitButton"), loginButton=$("loginButton");
 const accountScreen=$("accountScreen"), welcomeScreen=$("welcomeScreen"), playerName=$("playerName");
+
+const ACHIEVEMENTS = [
+{id:"welcome",name:"WELCOME",desc:"Play FNAF: NIGHTMARE for the first time."},
+{id:"insomnia",name:"INSOMNIA",desc:"Complete Night 3."},
+{id:"nightmare_conquered",name:"NIGHTMARE CONQUERED",desc:"Complete Night 6."},
+{id:"changed_fate",name:"CHANGED FATE",desc:"Beat Bonus Night."},
+{id:"its_not_me",name:"IT’S NOT ME",desc:"Encounter Nightmare Golden Freddy in a main night or Spot the Difference."},
+{id:"completed_fnafdex",name:"COMPLETED FNAFDEX",desc:"Complete every entry in the FNAFdex."},
+{id:"fun_seeker",name:"FUN SEEKER",desc:"Beat every minigame."},
+{id:"epic_adventure",name:"THE EPIC ADVENTURE",desc:"Defeat Tree Ent in Plushtrap’s Adventure."},
+{id:"animation_man",name:"YOU BEAT THE ANIMATION MAN! HAHAHAHA! NO LAUGHS? :(",desc:"Defeat Animdude in Boss Rush."},
+{id:"playtime",name:"PLAYTIME",desc:"Complete Nightmare Dee Dee’s Night."},
+{id:"nightmare_champ",name:"FNAF:NIGHTMARE CHAMP",desc:"Beat Custom Night with every standard animatronic set to AI 20. Custom animatronics are not required."},
+{id:"all_achievements",name:"50/40 UCN PLAYER",desc:"Unlock all 14 other achievements."},
+{id:"toilet",name:"BUT THERE IS NO TOILET?",desc:"Discover the rare flush sound during Night 6."},
+{id:"sanity_keeper",name:"SANITY KEEPER",desc:"Keep your sanity between 71% and 100% for the entire game."},
+{id:"certified_builder",name:"CERTIFIED BUILDER",desc:"Create your first animatronic in Animatronic Builder."}
+];
+let achievementOwner="guest", unlockedAchievements=new Set(), completedMinigames=new Set(), sanityKeeperEligible=true;
+function achievementStorageKey(){return "fnafNightmareAchievements:"+achievementOwner;}
+function saveAchievementData(){try{localStorage.setItem(achievementStorageKey(),JSON.stringify({unlocked:[...unlockedAchievements],minigames:[...completedMinigames]}));}catch(e){console.warn("Achievement save unavailable",e);}}
+function loadAchievementData(owner){achievementOwner=owner||"guest";unlockedAchievements=new Set();completedMinigames=new Set();try{const saved=JSON.parse(localStorage.getItem(achievementStorageKey())||"{}");unlockedAchievements=new Set(saved.unlocked||[]);completedMinigames=new Set(saved.minigames||[]);}catch(e){}renderAchievements();}
+function unlockAchievement(id){const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a||unlockedAchievements.has(id))return;unlockedAchievements.add(id);saveAchievementData();renderAchievements();const toast=document.createElement("div");toast.className="achievement-toast";toast.textContent="ACHIEVEMENT UNLOCKED: "+a.name;document.body.appendChild(toast);setTimeout(()=>toast.remove(),3500);if(id!=="all_achievements"&&ACHIEVEMENTS.filter(x=>x.id!=="all_achievements").every(x=>unlockedAchievements.has(x.id))){unlockAchievement("all_achievements");}}
+function renderAchievements(){const list=$("achievementList");if(!list)return;list.innerHTML="";ACHIEVEMENTS.forEach(a=>{const done=unlockedAchievements.has(a.id);const card=document.createElement("article");card.className="achievement-card"+(done?" unlocked":"");const title=document.createElement("strong");title.textContent=a.name;const desc=document.createElement("p");desc.textContent=a.desc;const state=document.createElement("span");state.className="achievement-state";state.textContent=done?"★ UNLOCKED":"🔒 LOCKED";card.append(title,desc,state);list.appendChild(card);});$("achievementCount").textContent=unlockedAchievements.size+" / 15 UNLOCKED";}
+function recordMinigameCompletion(id){completedMinigames.add(id);saveAchievementData();const required=["spot_difference","plushtrap_adventure","boss_rush","dee_dee_night"];if(required.every(x=>completedMinigames.has(x)))unlockAchievement("fun_seeker");}
+window.NightmareAchievements={unlock:unlockAchievement,completeMinigame:recordMinigameCompletion,render:renderAchievements};
+
 let activePlayer="Player", currentNight=1, room="main", sanity=100, power=100, seconds=0, gameTimer=null, paused=false, leftDoor=false, rightDoor=false, toyThreat=false, endoThreat=false;
 function getLoginEmail(){return displayName.value.trim().toLowerCase()+"@players.fnaf-nightmare.com";}
-function showWelcome(user){activePlayer=user.user_metadata?.display_name||"Player";accountScreen.classList.add("hidden");welcomeScreen.classList.remove("hidden");playerName.textContent="PLAYER: "+activePlayer;}
+function showWelcome(user){activePlayer=user.user_metadata?.display_name||"Player";loadAchievementData(user.id||activePlayer.toLowerCase());unlockAchievement("welcome");accountScreen.classList.add("hidden");welcomeScreen.classList.remove("hidden");playerName.textContent="PLAYER: "+activePlayer;}
 form.addEventListener("submit",async event=>{event.preventDefault();message.textContent="";submitButton.disabled=true;try{const name=displayName.value.trim();if(name.length<3)throw new Error("Display name must be at least 3 characters.");if(password.value.length<8)throw new Error("Password must be at least 8 characters.");const {data,error}=await supabase.auth.signUp({email:getLoginEmail(),password:password.value,options:{data:{username:name,display_name:name}}});if(error)throw error;if(!data.session){message.textContent="Account created, but email confirmation is required. Ask the game administrator to disable email confirmation for username-only registration.";return;}showWelcome(data.user);}catch(error){message.textContent=error.message;}finally{submitButton.disabled=false;}});
 loginButton.addEventListener("click",async()=>{message.textContent="";if(!displayName.value.trim()||!password.value){message.textContent="Enter your username and password first.";return;}loginButton.disabled=true;try{const {data,error}=await supabase.auth.signInWithPassword({email:getLoginEmail(),password:password.value});if(error)throw error;showWelcome(data.user);}catch(error){message.textContent=error.message;}finally{loginButton.disabled=false;}});
 $("logoutButton").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error){$("welcomeMessage").textContent=error.message;return;}welcomeScreen.classList.add("hidden");accountScreen.classList.remove("hidden");form.reset();message.textContent="";});
-function showOnly(id){["accountScreen","welcomeScreen","mainMenu","nightSelect","gameplay","infoPanel","gameOver"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
-$("continueButton").addEventListener("click",()=>{$("menuPlayer").textContent="PLAYER: "+activePlayer;showOnly("mainMenu");});
+function showOnly(id){["accountScreen","welcomeScreen","mainMenu","nightSelect","gameplay","infoPanel","achievementsScreen","gameOver"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+$("continueButton").addEventListener("click",()=>{$("menuPlayer").textContent="PLAYER: "+activePlayer;renderAchievements();showOnly("mainMenu");});
 $("startNightButton").addEventListener("click",()=>showOnly("nightSelect"));
-document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.panel;$("infoTitle").textContent=p.toUpperCase();$("infoText").textContent=p==="extras"?"EXTRAS: Animatronic Builder, Custom Night, Spot the Difference, Plushtrap's Adventure, and Nightmare Dee Dee's Night are planned sections.":"This section is being connected to the online player data. Your account system remains separate.";showOnly("infoPanel");}));
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.panel;if(p==="achievements"){renderAchievements();showOnly("achievementsScreen");return;}$("infoTitle").textContent=p.toUpperCase();$("infoText").textContent=p==="extras"?"EXTRAS: Animatronic Builder, Custom Night, Spot the Difference, Plushtrap's Adventure, and Nightmare Dee Dee's Night are planned sections.":"This section is being connected to the online player data. Your account system remains separate.";showOnly("infoPanel");}));
 document.querySelectorAll(".back-menu").forEach(b=>b.addEventListener("click",()=>{clearInterval(gameTimer);showOnly("mainMenu");}));
 document.querySelectorAll("[data-night]").forEach(b=>b.addEventListener("click",()=>startNight(Number(b.dataset.night))));
 function log(t){$("gameLog").textContent=t;}
 function setRoom(next){room=next;const names={main:"MAIN ROOM",left:"LEFT HALLWAY",right:"RIGHT HALLWAY",closet:"CLOSET",bed:"BED"};$("roomTitle").textContent=names[next];$("sceneCaption").textContent=next==="main"?"TWO HALLWAYS. ONE CLOSET.":next==="bed"?"RESTORE YOUR SANITY HERE.":"LISTEN FOR MOVEMENT.";if(next==="bed"||next==="main"){sanity=Math.min(100,sanity+5);log("You take a moment to steady yourself.");}else log("You move into the "+names[next].toLowerCase()+".");updateHUD();}
 document.querySelectorAll("[data-room]").forEach(b=>b.addEventListener("click",()=>setRoom(b.dataset.room)));
 function updateHUD(){$("sanityLabel").textContent="SANITY "+Math.max(0,Math.round(sanity))+"%";$("sanityMeter").style.width=Math.max(0,sanity)+"%";$("powerLabel").textContent=Math.max(0,Math.round(power))+"%";$("threatEyes").classList.toggle("hidden",!((endoThreat&&(room==="left"||room==="right"))||(toyThreat&&room==="closet")));$("threatStatus").textContent=toyThreat?"Closet movement detected.":endoThreat?"A sound echoes in the hallway.":"No movement detected.";}
-function startNight(n){currentNight=n;seconds=0;sanity=100;power=100;room="main";paused=false;leftDoor=false;rightDoor=false;toyThreat=false;endoThreat=false;$("nightLabel").textContent=n===7?"BONUS NIGHT":"NIGHT "+n;showOnly("gameplay");setRoom("main");log("12 AM. The shift has started.");clearInterval(gameTimer);gameTimer=setInterval(tick,1000);}
-function tick(){if(paused)return;seconds++;power=Math.max(0,power-.035);if(seconds%12===0){sanity=Math.max(0,sanity-(room==="left"||room==="right"?2:1));}if(seconds===15||seconds===38||seconds===62){endoThreat=true;log("You hear a mechanical laugh from one of the hallways.");}if(seconds===25||seconds===55){toyThreat=true;log("Something is moving inside the closet.");}if(seconds%15===0){if(endoThreat&&((room==="left"&&!leftDoor)||(room==="right"&&!rightDoor))){endGame(false,"An endoskeleton reached you in the hallway.");return;}if(toyThreat&&room==="closet"){endGame(false,"The closet threat caught you.");return;}if(room==="main"||room==="bed"){sanity=Math.min(100,sanity+1);}}const hour=Math.min(6,Math.floor(seconds/15));$("clockLabel").textContent=hour===0?"12 AM":hour+" AM";if(seconds>=90){endGame(true,"You made it to 6 AM. You survived this shift.");return;}if(sanity<=0){endGame(false,"Your sanity faded completely.");return;}updateHUD();}
+function startNight(n){currentNight=n;seconds=0;sanity=100;sanityKeeperEligible=true;power=100;room="main";paused=false;leftDoor=false;rightDoor=false;toyThreat=false;endoThreat=false;$("nightLabel").textContent=n===7?"BONUS NIGHT":"NIGHT "+n;showOnly("gameplay");setRoom("main");log("12 AM. The shift has started.");clearInterval(gameTimer);gameTimer=setInterval(tick,1000);}
+function tick(){if(paused)return;seconds++;power=Math.max(0,power-.035);if(seconds%12===0){sanity=Math.max(0,sanity-(room==="left"||room==="right"?2:1));if(sanity<71)sanityKeeperEligible=false;}if(seconds===15||seconds===38||seconds===62){endoThreat=true;log("You hear a mechanical laugh from one of the hallways.");}if(seconds===25||seconds===55){toyThreat=true;log("Something is moving inside the closet.");}if(seconds%15===0){if(endoThreat&&((room==="left"&&!leftDoor)||(room==="right"&&!rightDoor))){endGame(false,"An endoskeleton reached you in the hallway.");return;}if(toyThreat&&room==="closet"){endGame(false,"The closet threat caught you.");return;}if(room==="main"||room==="bed"){sanity=Math.min(100,sanity+1);}}const hour=Math.min(6,Math.floor(seconds/15));$("clockLabel").textContent=hour===0?"12 AM":hour+" AM";if(seconds>=90){endGame(true,"You made it to 6 AM. You survived this shift.");return;}if(sanity<=0){endGame(false,"Your sanity faded completely.");return;}updateHUD();}
 $("flashButton").addEventListener("click",()=>{if(power<=0){log("The flashlight has no power.");return;}power=Math.max(0,power-2);if(endoThreat&&(room==="left"||room==="right")){endGame(false,"The flashlight revealed the wrong thing.");return;}if(toyThreat&&room==="closet"){toyThreat=false;log("The flashlight drives the closet movement back.");}else log("The flashlight cuts through the darkness.");updateHUD();});
 $("leftDoorButton").addEventListener("click",()=>{leftDoor=!leftDoor;log("Left door "+(leftDoor?"closed.":"opened."));});
 $("rightDoorButton").addEventListener("click",()=>{rightDoor=!rightDoor;log("Right door "+(rightDoor?"closed.":"opened."));});
 $("pauseGameButton").addEventListener("click",()=>{paused=!paused;$("pauseGameButton").textContent=paused?"RESUME":"PAUSE";log(paused?"Game paused.":"The night continues.");});
-function endGame(won,text){clearInterval(gameTimer);$("endTitle").textContent=won?"6 AM — NIGHT SURVIVED":"NIGHTMARE";$("endText").textContent=text;showOnly("gameOver");}
+function endGame(won,text){clearInterval(gameTimer);if(won){if(currentNight===3)unlockAchievement("insomnia");if(currentNight===6)unlockAchievement("nightmare_conquered");if(currentNight===7)unlockAchievement("changed_fate");if(sanityKeeperEligible)unlockAchievement("sanity_keeper");}$("endTitle").textContent=won?"6 AM — NIGHT SURVIVED":"NIGHTMARE";$("endText").textContent=text;showOnly("gameOver");}
 $("retryButton").addEventListener("click",()=>startNight(currentNight));
 </script>
 </body>
