@@ -89,14 +89,14 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
         <button id="startNightButton">START NIGHT</button>
         <button data-panel="extras">EXTRAS</button>
         <button data-panel="leaderboard">LEADERBOARD</button>
-        <button data-panel="achievements">ACHIEVEMENTS</button>
+        <button id="achievementsButton" type="button">ACHIEVEMENTS</button>
         <p class="small-note">The halls are quiet. That does not mean you are alone.</p>
       </div>
     </div>
   </section>
 
   <section id="achievementsScreen" class="game-screen hidden">
-    <div class="game-top"><span>FNAF: NIGHTMARE</span><span id="achievementCount">0 / 15 UNLOCKED</span></div>
+    <div class="game-top"><span>FNAF: NIGHTMARE</span><span id="achievementCount">0 / 16 UNLOCKED</span></div>
     <h2>ACHIEVEMENTS</h2>
     <p class="small-note">Some secrets are better left undiscovered. Others must be earned.</p>
     <div id="achievementList" class="achievement-list"></div>
@@ -156,16 +156,20 @@ const ACHIEVEMENTS = [
 {id:"all_achievements",name:"50/40 UCN PLAYER",desc:"Unlock all 14 other achievements."},
 {id:"toilet",name:"BUT THERE IS NO TOILET?",desc:"Discover the rare flush sound during Night 6."},
 {id:"sanity_keeper",name:"SANITY KEEPER",desc:"Keep your sanity between 71% and 100% for the entire game."},
-{id:"certified_builder",name:"CERTIFIED BUILDER",desc:"Create your first animatronic in Animatronic Builder."}
+{id:"certified_builder",name:"CERTIFIED BUILDER",desc:"Create your first animatronic in Animatronic Builder."},
+{id:"paper_boom",name:"PAPER BOOM",desc:"Survive the rare combined attack of the Paperpals."}
 ];
-let achievementOwner="guest", unlockedAchievements=new Set(), completedMinigames=new Set(), sanityKeeperEligible=true;
+let achievementOwner="guest", unlockedAchievements=new Set(), completedMinigames=new Set(), sanityKeeperEligible=true, paperpalsCombinedAttackActive=false;
 function achievementStorageKey(){return "fnafNightmareAchievements:"+achievementOwner;}
 function saveAchievementData(){try{localStorage.setItem(achievementStorageKey(),JSON.stringify({unlocked:[...unlockedAchievements],minigames:[...completedMinigames]}));}catch(e){console.warn("Achievement save unavailable",e);}}
 function loadAchievementData(owner){achievementOwner=owner||"guest";unlockedAchievements=new Set();completedMinigames=new Set();try{const saved=JSON.parse(localStorage.getItem(achievementStorageKey())||"{}");unlockedAchievements=new Set(saved.unlocked||[]);completedMinigames=new Set(saved.minigames||[]);}catch(e){}renderAchievements();}
 function unlockAchievement(id){const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a||unlockedAchievements.has(id))return;unlockedAchievements.add(id);saveAchievementData();renderAchievements();const toast=document.createElement("div");toast.className="achievement-toast";toast.textContent="ACHIEVEMENT UNLOCKED: "+a.name;document.body.appendChild(toast);setTimeout(()=>toast.remove(),3500);if(id!=="all_achievements"&&ACHIEVEMENTS.filter(x=>x.id!=="all_achievements").every(x=>unlockedAchievements.has(x.id))){unlockAchievement("all_achievements");}}
-function renderAchievements(){const list=$("achievementList");if(!list)return;list.innerHTML="";ACHIEVEMENTS.forEach(a=>{const done=unlockedAchievements.has(a.id);const card=document.createElement("article");card.className="achievement-card"+(done?" unlocked":"");const title=document.createElement("strong");title.textContent=a.name;const desc=document.createElement("p");desc.textContent=a.desc;const state=document.createElement("span");state.className="achievement-state";state.textContent=done?"★ UNLOCKED":"🔒 LOCKED";card.append(title,desc,state);list.appendChild(card);});$("achievementCount").textContent=unlockedAchievements.size+" / 15 UNLOCKED";}
+function renderAchievements(){const list=$("achievementList");if(!list)return;list.innerHTML="";ACHIEVEMENTS.forEach(a=>{const done=unlockedAchievements.has(a.id);const card=document.createElement("article");card.className="achievement-card"+(done?" unlocked":"");const title=document.createElement("strong");title.textContent=a.name;const desc=document.createElement("p");desc.textContent=a.desc;const state=document.createElement("span");state.className="achievement-state";state.textContent=done?"★ UNLOCKED":"🔒 LOCKED";card.append(title,desc,state);list.appendChild(card);});$("achievementCount").textContent=unlockedAchievements.size+" / "+ACHIEVEMENTS.length+" UNLOCKED";}
 function recordMinigameCompletion(id){completedMinigames.add(id);saveAchievementData();const required=["spot_difference","plushtrap_adventure","boss_rush","dee_dee_night"];if(required.every(x=>completedMinigames.has(x)))unlockAchievement("fun_seeker");}
-window.NightmareAchievements={unlock:unlockAchievement,completeMinigame:recordMinigameCompletion,render:renderAchievements};
+function beginPaperpalsCombinedAttack(){paperpalsCombinedAttackActive=true;}
+function survivePaperpalsCombinedAttack(){if(!paperpalsCombinedAttackActive)return false;paperpalsCombinedAttackActive=false;unlockAchievement("paper_boom");return true;}
+function failPaperpalsCombinedAttack(){paperpalsCombinedAttackActive=false;}
+window.NightmareAchievements={unlock:unlockAchievement,completeMinigame:recordMinigameCompletion,render:renderAchievements,beginPaperpalsCombinedAttack,survivePaperpalsCombinedAttack,failPaperpalsCombinedAttack};
 
 let activePlayer="Player", currentNight=1, room="main", sanity=100, power=100, seconds=0, gameTimer=null, paused=false, leftDoor=false, rightDoor=false, toyThreat=false, endoThreat=false;
 function getLoginEmail(){return displayName.value.trim().toLowerCase()+"@players.fnaf-nightmare.com";}
@@ -176,7 +180,8 @@ $("logoutButton").addEventListener("click",async()=>{const {error}=await supabas
 function showOnly(id){["accountScreen","welcomeScreen","mainMenu","nightSelect","gameplay","infoPanel","achievementsScreen","gameOver"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 $("continueButton").addEventListener("click",()=>{$("menuPlayer").textContent="PLAYER: "+activePlayer;renderAchievements();showOnly("mainMenu");});
 $("startNightButton").addEventListener("click",()=>showOnly("nightSelect"));
-document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.panel;if(p==="achievements"){renderAchievements();showOnly("achievementsScreen");return;}$("infoTitle").textContent=p.toUpperCase();$("infoText").textContent=p==="extras"?"EXTRAS: Animatronic Builder, Custom Night, Spot the Difference, Plushtrap's Adventure, and Nightmare Dee Dee's Night are planned sections.":"This section is being connected to the online player data. Your account system remains separate.";showOnly("infoPanel");}));
+document.getElementById("achievementsButton").addEventListener("click",()=>{renderAchievements();showOnly("achievementsScreen");});
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.panel;$("infoTitle").textContent=p.toUpperCase();$("infoText").textContent=p==="extras"?"EXTRAS: Animatronic Builder, Custom Night, Spot the Difference, Plushtrap's Adventure, and Nightmare Dee Dee's Night are planned sections.":"This section is being connected to the online player data. Your account system remains separate.";showOnly("infoPanel");}));
 document.querySelectorAll(".back-menu").forEach(b=>b.addEventListener("click",()=>{clearInterval(gameTimer);showOnly("mainMenu");}));
 document.querySelectorAll("[data-night]").forEach(b=>b.addEventListener("click",()=>startNight(Number(b.dataset.night))));
 function log(t){$("gameLog").textContent=t;}
