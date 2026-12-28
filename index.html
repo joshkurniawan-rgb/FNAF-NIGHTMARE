@@ -692,7 +692,24 @@ function createBuilder(){
  $('buildName').value='';$('manualAppearance').value='';renderBuilder();
 }
 function renderBuilder(){
- const list=loadProfile().builder||[];
+ const list=profile.builder||(profile.builder=[]);
+ let migrated=false;
+ const usedIds=new Set();
+ list.forEach((x,i)=>{
+  if(!x.id||usedIds.has(String(x.id))){x.id='legacy-'+Date.now()+'-'+i+'-'+Math.floor(Math.random()*10000);migrated=true;}
+  usedIds.add(String(x.id));
+  if(!Array.isArray(x.modules)||!x.modules.some(m=>BUILDER_MODULES.includes(m))){x.modules=['flashlight'];migrated=true;}
+  if(!x.visualDescription){x.visualDescription='A legacy custom animatronic design.';migrated=true;}
+  if(!x.bodyColor){x.bodyColor='#5a4636';migrated=true;}
+  if(!x.eyeColor){x.eyeColor='#ff1e1e';migrated=true;}
+  if(!x.accentColor){x.accentColor='#c49a65';migrated=true;}
+  if(!x.silhouette){x.silhouette='custom';migrated=true;}
+  if(!x.behavior){x.behavior='patrol';migrated=true;}
+  if(!x.preferredRoom){x.preferredRoom='random';migrated=true;}
+  if(!x.sanityStages){x.sanityStages={warning:70,appear:50,fatal:35};migrated=true;}
+  if(x.enabledInCustomNight===undefined){x.enabledInCustomNight=true;migrated=true;}
+ });
+ if(migrated)saveProfile();
  $('builtList').innerHTML=list.map((x,i)=>'<article class="tile"><div class="builder-saved-card">'+customAnimatronicSvg(x,true)+'<div><strong>'+esc(x.name)+'</strong><p>'+esc(x.source||'Manual')+' · '+esc(x.type||'Other')+' · SPEED '+esc(x.speed)+'</p><p>'+esc(x.visualDescription||'Custom animatronic')+'</p><p><b>Behavior:</b> '+esc(x.behavior||'patrol')+' · <b>Location:</b> '+esc(x.preferredRoom||'random')+'</p><p><b>Modules:</b> '+esc((x.modules||[]).join(', ')||'Default flashlight')+'</p><p><span class="builder-color-dot" style="background:'+safeColor(x.bodyColor,'#5a4636')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.eyeColor,'#ff1e1e')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.accentColor,'#c49a65')+'"></span></p><div class="builder-actions"><button data-action="builder-toggle" data-index="'+i+'">'+(x.enabledInCustomNight?'DISABLE IN CUSTOM NIGHT':'ENABLE IN CUSTOM NIGHT')+'</button><button data-action="builder-delete" data-index="'+i+'">DELETE</button></div></div></div></article>').join('')||'<p class="small">No custom animatronics created yet.</p>';
 }
 ['Speed','Agility','Awareness','Difficulty'].forEach(x=>{const el=$('build'+x);if(el)el.addEventListener('input',e=>$('build'+x+'Value').textContent=e.target.value);});
