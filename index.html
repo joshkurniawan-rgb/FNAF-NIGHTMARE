@@ -531,7 +531,7 @@ function normalizeAnimatronicSpec(raw,prompt='',source='AI'){
   id:String(x.id||''),
   silhouette:validShapes.includes(x.silhouette)?x.silhouette:'custom',
   earStyle:validEars.includes(x.earStyle)?x.earStyle:(x.silhouette==='bunny'?'long':x.silhouette==='fox'?'pointed':x.silhouette==='bear'?'round':'short'),
-  eyeCount:clampNumber(x.eyeCount,0,3,2),
+  eyeCount:Math.round(clampNumber(x.eyeCount,0,3,2)),
   mouthStyle:validMouths.includes(x.mouthStyle)?x.mouthStyle:'dark',
   appendages:validAppendages.includes(x.appendages)?x.appendages:'none',
   markingPattern:validMarkings.includes(x.markingPattern)?x.markingPattern:'none',
@@ -664,7 +664,7 @@ function createBuilderEntry(spec){
  const p=loadProfile();p.builder=p.builder||[];
  const id=String(Date.now())+'-'+Math.floor(Math.random()*10000);
  const x=normalizeAnimatronicSpec(spec,spec.prompt||'',spec.source||'Manual');
- const entry={id,...x,agility:clampNumber(spec.agility,1,20,10),awareness:clampNumber(spec.awareness,1,20,10),difficulty:clampNumber(spec.difficulty,1,20,10),enabledInCustomNight:true};
+ const entry={...x,id,agility:clampNumber(spec.agility,1,20,10),awareness:clampNumber(spec.awareness,1,20,10),difficulty:clampNumber(spec.difficulty,1,20,10),enabledInCustomNight:true};
  p.builder.push(entry);profile=p;saveProfile();renderBuilder();unlock('certified_builder');
  return entry;
 }
