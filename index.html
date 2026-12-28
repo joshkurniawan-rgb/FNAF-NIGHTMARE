@@ -79,6 +79,27 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
 @media(max-width:650px){.room-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}.location-button{min-height:60px;font-size:9px}.sanity-hud{width:38%}.utility-actions button{flex:1;min-width:40%;}}
 .room-actions.back-only{grid-template-columns:1fr}
 .room-actions.back-only .location-button{max-width:260px;width:100%;justify-self:center;font-size:13px;letter-spacing:2px}
+
+/* Full-screen first-person gameplay */
+body:has(#gameplay:not(.hidden)){padding:0;display:block;min-height:100vh;overflow:hidden}
+.container:has(#gameplay:not(.hidden)){width:100vw;max-width:none;height:100vh;min-height:100vh;padding:0;border:0;box-shadow:none;background:#05030a;display:block}
+.container:has(#gameplay:not(.hidden))>.footer{display:none}
+#gameplay.game-screen{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;height:100dvh;min-height:0;padding:0;margin:0;border:0;box-shadow:none;background:#05030a;overflow:hidden}
+#gameplay .scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#gameplay .scene:before{display:none}
+#gameplay .game-top{position:absolute;z-index:5;top:20px;left:24px;right:24px;margin:0;pointer-events:none}
+#gameplay .sanity-hud{width:min(300px,32vw);padding:10px 13px;background:rgba(5,3,10,.62);border:1px solid rgba(177,125,235,.5);backdrop-filter:blur(2px)}
+#gameplay #nightLabel{display:none}
+#gameplay .status-row,#gameplay .log{display:none}
+#gameplay .room-actions{position:absolute;z-index:6;left:50%;bottom:24px;transform:translateX(-50%);width:min(76vw,1220px);margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,26px);background:transparent;border:0;box-shadow:none;border-radius:0}
+#gameplay .location-button{height:clamp(52px,8vh,78px);min-height:0;margin:0;padding:5px 8px;display:flex;flex-direction:row;gap:clamp(5px,1vw,14px);align-items:center;justify-content:center;background:rgba(8,4,16,.32);border:2px solid #9b43ec;border-radius:8px;color:#c77bff;font-family:monospace;font-size:clamp(10px,1.25vw,17px);letter-spacing:1px;text-shadow:0 0 8px #9b43ec;box-shadow:inset 0 0 12px rgba(146,55,230,.12),0 0 9px rgba(146,55,230,.18)}
+#gameplay .location-button:hover,#gameplay .location-button:focus-visible{background:rgba(75,25,116,.7);border-color:#e0b4ff;box-shadow:0 0 18px rgba(177,93,255,.6);transform:translateY(-2px)}
+#gameplay .nav-symbol{font-family:monospace;font-size:clamp(17px,2.2vw,28px);color:#c77bff}
+#gameplay .room-actions.back-only{grid-template-columns:1fr;width:min(300px,55vw)}
+#gameplay .utility-actions{position:absolute;z-index:7;left:50%;bottom:calc(24px + clamp(52px,8vh,78px) + 14px);transform:translateX(-50%);width:min(600px,75vw);margin:0;display:flex;justify-content:center;gap:8px}
+#gameplay .utility-actions button{background:rgba(8,4,16,.75);border:1px solid #9b43ec;color:#ead7ff;backdrop-filter:blur(2px)}
+@media(max-width:650px){#gameplay .game-top{top:10px;left:10px;right:10px}#gameplay .sanity-hud{width:42vw;padding:7px}#gameplay .room-actions{width:94vw;bottom:12px;gap:5px}#gameplay .location-button{height:54px;flex-direction:column;gap:2px;font-size:9px;padding:3px}#gameplay .nav-symbol{font-size:18px}#gameplay .utility-actions{bottom:76px;width:94vw}#gameplay .utility-actions button{font-size:9px;min-width:0;padding:8px 6px}}
+
 </style>
 </head>
 <body>
@@ -136,15 +157,10 @@ button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
   </section>
   <section id="gameplay" class="game-screen hidden">
     <div class="game-top"><div class="sanity-hud"><span id="sanityLabel">SANITY 100%</span><div class="meter"><span id="sanityMeter"></span></div></div><span id="nightLabel">NIGHT 1</span><span id="clockLabel">12 AM</span></div>
-    <div class="scene"><div class="room-shape" id="roomTitle">MAIN ROOM</div><div class="scene-eyes hidden" id="threatEyes"><span></span><span></span></div><div class="scene-label" id="sceneCaption">LISTEN CAREFULLY</div></div>
+    <div class="scene"><div class="room-shape" id="roomTitle">MAIN ROOM</div><div class="scene-eyes hidden" id="threatEyes"><span></span><span></span></div><div class="scene-label" id="sceneCaption">LISTEN CAREFULLY</div><nav class="room-actions" id="roomActions" aria-label="Room navigation"><button class="location-button" data-room-action="left" type="button"><span class="nav-symbol">‹</span>LEFT HALL</button><button class="location-button" data-room-action="bed" type="button"><span class="nav-symbol">⌂</span>BED</button><button class="location-button" data-room-action="closet" type="button"><span class="nav-symbol">▤</span>CLOSET</button><button class="location-button" data-room-action="right" type="button"><span class="nav-symbol">›</span>RIGHT HALL</button></nav></div>
     <div class="status-row"><span id="threatStatus">No movement detected.</span></div>
     <div class="log" id="gameLog">The night begins. Keep watch.</div>
-    <nav class="room-actions" id="roomActions" aria-label="Room navigation">
-      <button class="location-button" data-room="left" type="button"><span class="nav-symbol">‹</span>LEFT HALL</button>
-      <button class="location-button" data-room="bed" type="button"><span class="nav-symbol">⌂</span>BED</button>
-      <button class="location-button" data-room="closet" type="button"><span class="nav-symbol">▤</span>CLOSET</button>
-      <button class="location-button" data-room="right" type="button"><span class="nav-symbol">›</span>RIGHT HALL</button>
-    </nav>
+    
     <div class="utility-actions">
       <button id="flashButton" type="button">FLASHLIGHT</button>
       <button id="leftDoorButton" type="button">LEFT DOOR</button>
