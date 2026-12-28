@@ -11,10 +11,11 @@ const allowedBehaviors = ["patrol", "stalk", "guard"];
 const allowedRooms = ["random", "main", "left", "right", "closet", "bed"];
 const allowedModules = ["musicBox", "flashlight", "door", "sanity"];
 const allowedEars = ["none", "round", "short", "long", "pointed"];
-const allowedMouths = ["grin", "beak", "jaw", "stitches", "plain", "dark"];
+const allowedMouths = ["grin", "beak", "jaw", "stitches", "plain", "dark", "teeth"];
 const allowedAppendages = ["wings", "cables", "extraArms", "spiderLegs", "tail", "horns", "antennae"];
 const allowedMarkings = ["stripes", "cracks", "spots", "patches"];
 const allowedMaterials = ["metal", "fabric", "plastic", "shadow", "mixed"];
+const allowedAccessories = ["topHat", "bowTie", "tie", "muzzle", "mask", "chestPlate", "visor"];
 
 const schema = {
   type: "object",
@@ -29,6 +30,7 @@ const schema = {
     mouthStyle: { type: "string", enum: allowedMouths },
     appendages: { type: "array", items: { type: "string", enum: allowedAppendages } },
     markingPatterns: { type: "array", items: { type: "string", enum: allowedMarkings } },
+    accessories: { type: "array", items: { type: "string", enum: allowedAccessories } },
     material: { type: "string", enum: allowedMaterials },
     bodyColor: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" },
     eyeColor: { type: "string" },
@@ -52,7 +54,7 @@ const schema = {
     limitations: { type: "array", items: { type: "string" } },
   },
   required: [
-    "name", "type", "visualDescription", "silhouette", "earStyle", "eyeCount", "mouthStyle", "appendages", "markingPatterns", "material", "bodyColor", "eyeColor",
+    "name", "type", "visualDescription", "silhouette", "earStyle", "eyeCount", "mouthStyle", "appendages", "markingPatterns", "accessories", "material", "bodyColor", "eyeColor",
     "accentColor", "speed", "behavior", "preferredRoom", "modules", "sanityStages",
     "attackCue", "counterHint", "limitations",
   ],
@@ -89,6 +91,9 @@ function normalizeSpec(raw: Record<string, unknown>) {
   const markingPatterns = Array.isArray(raw.markingPatterns)
     ? [...new Set(raw.markingPatterns.filter((x) => allowedMarkings.includes(String(x))))]
     : [];
+  const accessories = Array.isArray(raw.accessories)
+    ? [...new Set(raw.accessories.filter((x) => allowedAccessories.includes(String(x))))]
+    : [];
 
   return {
     name: String(raw.name ?? "Custom Animatronic").replace(/[<>]/g, "").trim().slice(0, 28) || "Custom Animatronic",
@@ -100,6 +105,7 @@ function normalizeSpec(raw: Record<string, unknown>) {
     mouthStyle: allowedMouths.includes(String(raw.mouthStyle)) ? raw.mouthStyle : "dark",
     appendages,
     markingPatterns,
+    accessories,
     material: allowedMaterials.includes(String(raw.material)) ? raw.material : "mixed",
     bodyColor: safeHex(raw.bodyColor, "#5a4636"),
     eyeColor: safeHex(raw.eyeColor, "#ff1e1e"),
@@ -151,7 +157,7 @@ Deno.serve(async (req: Request) => {
     "You design custom animatronics specifically for the existing browser game FNAF: NIGHTMARE.",
     "Treat the player's prompt as a specification, not loose inspiration. Preserve each requested shape, color, visual feature, movement style, preferred location, and gameplay rule that the schema can represent. Do not silently omit details or replace a requested feature with a generic default.",
     "Keep visualDescription faithful to the prompt. Map the detailed look into the renderable fields: silhouette, earStyle, eyeCount, mouthStyle, appendages, markingPattern, material, and the three colors.",
-    "The available shapes are bear, bunny, fox, bird, shadow, endoskeleton, spider, or custom. Ear styles are none, round, short, long, or pointed. Mouth styles are grin, beak, jaw, stitches, plain, or dark. appendages is an array, so preserve every requested feature: wings, cables, extra arms, spider legs, a tail, horns, and/or antennae. markingPatterns is also an array, so include every requested pattern such as stripes, cracks, spots, and patches.",
+    "The available shapes are bear, bunny, fox, bird, shadow, endoskeleton, spider, or custom. Ear styles are none, round, short, long, or pointed. Mouth styles are grin, beak, jaw, stitches, plain, or dark. appendages is an array, so preserve every requested feature: wings, cables, extra arms, spider legs, a tail, horns, and/or antennae. markingPatterns is also an array, so include every requested pattern such as stripes, cracks, spots, and patches. accessories is an array for requested top hats, bow ties, neck ties, muzzles, masks, chest plates, and visors. Use the teeth mouthStyle for explicitly requested visible teeth.",
     "Choose exact bodyColor, eyeColor, and accentColor as six-digit hex values that match the prompt. Use eyeCount 0-3 exactly as requested.",
     "Translate mechanics into FNAF: NIGHTMARE modules only: musicBox means go to BED and wind the music box before depth reaches zero; flashlight means flash the animatronic in its location; door means close its matching LEFT or RIGHT hallway door; sanity means apply the configured warning, appearance/static, and fatal thresholds.",
     "A design may use multiple modules when the player requests multiple countermeasures. Choose the preferred room and patrol/stalk/guard behavior from the description. If the player gives no countermeasure, use flashlight as the safe default so the encounter remains playable.",
