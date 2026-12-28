@@ -9,9 +9,9 @@ Both modes save to the player's existing profile and create a selectable Custom 
 
 ## How the AI request works
 
-The browser calls the Supabase Edge Function named `build-animatronic`. The function calls the OpenAI API on the server and returns validated JSON for the FNAF: NIGHTMARE threat system. The OpenAI API key is never placed in `index.html` or sent to the browser.
+The browser calls the Supabase Edge Function named `build-animatronic`. The function calls the OpenAI Responses API on the server and returns validated JSON for the FNAF: NIGHTMARE threat system. The API request disables response storage (`store: false`). The OpenAI API key is never placed in `index.html` or sent to the browser.
 
-When the Edge Function is unavailable, the game uses its offline prompt parser. That fallback recognizes common shapes, colors, locations, movement descriptions, and the four implemented gameplay modules. It is a best-effort keyword parser, not a language model, so detailed or unusual descriptions need the deployed AI function.
+Each successful AI generation uses your OpenAI API account and may incur API usage charges. The Edge Function is not deployed automatically by GitHub Pages; deploy it separately using the steps below. When the Edge Function is unavailable, the game uses its offline prompt parser. That fallback recognizes common shapes, colors, locations, movement descriptions, and the four implemented gameplay modules. It is a best-effort keyword parser, not a language model, so detailed or unusual descriptions need the deployed AI function.
 
 ## One-time deployment
 
@@ -24,7 +24,7 @@ supabase secrets set OPENAI_API_KEY=YOUR_KEY
 supabase functions deploy build-animatronic
 ```
 
-Set the key as a Supabase Function secret. **Do not paste it into `index.html`, a GitHub commit, or a browser-side setting.** You can optionally set `OPENAI_MODEL` as a Supabase secret to use another model that supports Structured Outputs. The default is `gpt-4o-mini`.
+Set the key as a Supabase Function secret. **Do not paste it into `index.html`, a GitHub commit, or a browser-side setting.** You can optionally set `OPENAI_MODEL` as a Supabase secret to use another model that supports Structured Outputs. The default is `gpt-6-luna`. The server uses the OpenAI Responses API with a strict JSON Schema, so the result is data for the FNAF: NIGHTMARE builder rather than executable game code.
 
 The function is configured with `verify_jwt = false` so Guest players can also request designs. It applies a small per-instance request limit and a prompt-length limit, but that in-memory limit is not a global abuse-prevention system. Keep an eye on the project’s function/API usage.
 
