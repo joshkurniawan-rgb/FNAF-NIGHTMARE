@@ -1,0 +1,4 @@
+project_id = "frfiosimzgvgifjgwuds"
+
+[functions.build-animatronic]
+verify_jwt = false
