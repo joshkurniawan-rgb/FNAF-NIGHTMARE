@@ -1,409 +1,150 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FNAF: NIGHTMARE</title>
-
-<style> 
-  
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #080611;
-  color: #eee;
-  font-family: Georgia, serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
-}
-
-
-.container {
-  width: 100%;
-  max-width: 1100px;
-  min-height: 620px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 30px;
-  text-align: center;
-
-  background-image: url("https://joshkurniawan-rgb.github.io/FNAF-NIGHTMARE/haunted%20bedroom%20player-setup.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-
-  border: 1px solid #51436c;
-  box-shadow: 0 0 35px #160d29;
-}
-
-h1 {
-  color: #d4c5ff;
-  font-size: clamp(25px, 6vw, 43px);
-  letter-spacing: 4px;
-  text-shadow: 0 0 15px #7760b7;
-  margin: 0 0 8px;
-}
-
-.subtitle {
-  color: #c2b8d8;
-  letter-spacing: 5px;
-  font-size: 11px;
-  margin-bottom: 25px;
-}
-
-h2 {
-  font-size: 21px;
-  color: #eee;
-  letter-spacing: 2px;
-}
-
-#accountScreen,
-#welcomeScreen {
-  width: 100%;
-  max-width: 390px;
-  padding: 24px;
-  background: rgba(8, 7, 17, 0.86);
-  border: 1px solid #65547e;
-  box-shadow: 0 0 25px #090611;
-}
-
-input {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin: 13px 0;
-  background: rgba(15, 12, 25, 0.95);
-  border: 1px solid #66547f;
-  color: white;
-  font-size: 15px;
-  outline: none;
-}
-
-input:focus {
-  border-color: #c1a7ff;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 12px;
-  background: #39264f;
-  border: 1px solid #9b7bc0;
-  color: white;
-  font-size: 14px;
-  letter-spacing: 2px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #62427e;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-.warning {
-  color: #d2b9d9;
-  font-size: 12px;
-  margin-top: 18px;
-}
-
-#message {
-  color: #eee;
-  font-size: 13px;
-  line-height: 1.6;
-  margin-top: 20px;
-  overflow-wrap: anywhere;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.footer {
-  position: absolute;
-  bottom: 12px;
-  color: #c0b6d2;
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-
-@media (max-width: 600px) {
-  .container {
-    min-height: 650px;
-    padding: 15px;
-  }
-
-  #accountScreen,
-  #welcomeScreen {
-    padding: 18px;
-  }
-}
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FNAF: NIGHTMARE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#080611;color:#eee;font-family:Georgia,serif;display:flex;justify-content:center;align-items:center;padding:15px}
+.container{width:100%;max-width:1100px;min-height:620px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;text-align:center;background:#080611 url("https://joshkurniawan-rgb.github.io/FNAF-NIGHTMARE/haunted%20bedroom%20player-setup.png") center/cover no-repeat;border:1px solid #51436c;box-shadow:0 0 35px #160d29;overflow:hidden;isolation:isolate}
+.container>*{position:relative;z-index:1}
+h1{color:#d4c5ff;font-size:clamp(25px,6vw,43px);letter-spacing:4px;text-shadow:0 0 15px #7760b7;margin:0 0 8px}
+.subtitle{color:#c2b8d8;letter-spacing:5px;font-size:11px;margin-bottom:25px}
+h2{font-size:21px;color:#eee;letter-spacing:2px}
+#accountScreen,#welcomeScreen{width:100%;max-width:390px;padding:24px;background:rgba(8,7,17,.86);border:1px solid #65547e;box-shadow:0 0 25px #090611}
+input{display:block;width:100%;padding:14px;margin:13px 0;background:rgba(15,12,25,.95);border:1px solid #66547f;color:white;font-size:15px;outline:none}
+input:focus{border-color:#c1a7ff}
+button{width:100%;padding:14px;margin-top:12px;background:#39264f;border:1px solid #9b7bc0;color:white;font-size:14px;letter-spacing:2px;cursor:pointer;font-family:Georgia,serif}
+button:hover{background:#62427e}button:disabled{opacity:.5;cursor:wait}
+.warning{color:#d2b9d9;font-size:12px;margin-top:18px}
+#message{color:#eee;font-size:13px;line-height:1.6;margin-top:20px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.footer{position:absolute;bottom:12px;color:#c0b6d2;font-size:10px;letter-spacing:2px}
+.game-screen{width:100%;min-height:550px;padding:28px;background:linear-gradient(135deg,rgba(8,6,18,.97),rgba(24,15,39,.96));border:1px solid #65547e;box-shadow:0 0 35px #090611}
+.game-screen h1{margin-bottom:20px}
+.menu-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.menu-art{min-height:300px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse at 50% 70%,#39244c 0,#110d1c 48%,#050409 80%);border:1px solid #40304e;overflow:hidden}
+.eye-pair{display:flex;gap:55px;transform:translateY(-25px)}
+.eye{width:38px;height:19px;border-radius:50%;background:#e9d8ff;box-shadow:0 0 12px 5px #a77cff,0 0 38px 15px #7042a8}
+.menu-art:after{content:"";position:absolute;bottom:-70px;width:220px;height:260px;border-radius:48% 48% 12% 12%;background:linear-gradient(#17131d,#050407);box-shadow:0 0 35px #000}
+.menu-buttons{max-width:390px;width:100%;margin:auto}
+.menu-buttons button,.room-actions button{display:block}
+.small-note{color:#a99abf;font-size:12px;line-height:1.6}
+.game-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#d9c8f5;font-size:13px;letter-spacing:1px;margin-bottom:15px}
+.scene{height:280px;position:relative;overflow:hidden;border:1px solid #59456e;background:linear-gradient(#090811 0%,#151020 65%,#050408 66%);display:flex;align-items:center;justify-content:center}
+.scene:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18%,rgba(180,150,220,.035) 18.2% 18.5%);pointer-events:none}
+.room-shape{font-size:clamp(24px,5vw,42px);color:#c6b2df;text-shadow:0 0 18px #8061ad;letter-spacing:4px;z-index:1}
+.scene-label{position:absolute;bottom:12px;left:14px;color:#b9a9cc;font-size:12px;letter-spacing:2px}
+.scene-eyes{position:absolute;top:43%;display:flex;gap:24px}
+.scene-eyes span{width:15px;height:8px;background:#ffdf9a;border-radius:50%;box-shadow:0 0 12px 5px #e59a45}
+.status-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;color:#d6c8e5;font-size:13px}
+.meter{height:9px;background:#241c2d;border:1px solid #65547e;margin-top:6px}
+.meter>span{display:block;height:100%;background:#9a76c4;width:100%;transition:width .2s}
+.room-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.room-actions button{font-size:11px;padding:12px 5px;margin:0}
+.log{min-height:38px;color:#d4c4e5;font-size:12px;margin:12px 0}
+.night-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.night-grid button{min-height:75px}
+@media(max-width:650px){.container{min-height:650px;padding:14px}.game-screen{padding:15px}.menu-layout{grid-template-columns:1fr}.menu-art{min-height:180px}.room-actions{grid-template-columns:repeat(2,1fr)}.scene{height:220px}.night-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-
 <body>
-
 <main class="container">
-<img
-  class="room-background"
-  src="https://joshkurniawan-rgb.github.io/FNAF-NIGHTMARE/haunted%20bedroom%20player-setup.png"
-  alt=""
->
-.room-background {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.container {
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.container > *:not(.room-background) {
-  z-index: 1;
-}  <h1>FNAF: NIGHTMARE</h1>
+  <h1>FNAF: NIGHTMARE</h1>
   <div class="subtitle">YOUR NIGHTMARE BEGINS</div>
-
   <section id="accountScreen">
-
     <h2 id="formTitle">PLAYER REGISTRATION</h2>
-
     <form id="accountForm">
-
-      <input
-        id="displayName"
-        type="text"
-        placeholder="Choose your display name"
-        maxlength="20"
-        autocomplete="nickname"
-        required
-      >
-
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        minlength="8"
-        autocomplete="new-password"
-        required
-      >
-
-      <button id="submitButton" type="submit">
-        CREATE ACCOUNT
-      </button>
-
+      <input id="displayName" type="text" placeholder="Choose your display name" maxlength="20" autocomplete="nickname" required>
+      <input id="password" type="password" placeholder="Password" minlength="8" autocomplete="new-password" required>
+      <button id="submitButton" type="submit">CREATE ACCOUNT</button>
     </form>
-
-    <button id="loginButton" type="button">
-  LOG IN
-</button>
-
-    <div class="warning">
-      you better put the password in a note
-    </div>
-
+    <button id="loginButton" type="button">LOG IN</button>
+    <div class="warning">you better put the password in a note</div>
     <div id="message" role="status" aria-live="polite"></div>
-
   </section>
-
   <section id="welcomeScreen" class="hidden">
-
-    <h2>PLAYER IDENTIFIED</h2>
-
-    <p>Welcome to FNAF: NIGHTMARE.</p>
-
-    <p id="playerName"></p>
-
-    <p class="warning">
-      Your display name is saved to your account.
-    </p>
-
-    <button id="continueButton" type="button">
-      CONTINUE
-    </button>
-
-    <button id="logoutButton" type="button">
-      LOG OUT
-    </button>
-
+    <h2>PLAYER IDENTIFIED</h2><p>Welcome to FNAF: NIGHTMARE.</p><p id="playerName"></p>
+    <p class="warning">Your display name is saved to your account.</p>
+    <button id="continueButton" type="button">CONTINUE</button>
+    <button id="logoutButton" type="button">LOG OUT</button>
     <div id="welcomeMessage"></div>
-
   </section>
-
-  <div class="footer">
-    FIVE NIGHTS AT FREDDY'S: NIGHTMARE
-  </div>
-
+  <section id="mainMenu" class="game-screen hidden">
+    <div class="game-top"><span>FNAF: NIGHTMARE</span><span id="menuPlayer"></span></div>
+    <div class="menu-layout">
+      <div class="menu-art" aria-label="A shadowy animatronic silhouette with glowing eyes"><div class="eye-pair"><span class="eye"></span><span class="eye"></span></div></div>
+      <div class="menu-buttons">
+        <h2>MAIN MENU</h2>
+        <button id="startNightButton">START NIGHT</button>
+        <button data-panel="extras">EXTRAS</button>
+        <button data-panel="leaderboard">LEADERBOARD</button>
+        <button data-panel="achievements">ACHIEVEMENTS</button>
+        <p class="small-note">The halls are quiet. That does not mean you are alone.</p>
+      </div>
+    </div>
+  </section>
+  <section id="nightSelect" class="game-screen hidden">
+    <h2>SELECT NIGHT</h2><p class="small-note">Choose a night. Survive until 6 AM.</p>
+    <div class="night-grid">
+      <button data-night="1">NIGHT 1</button><button data-night="2">NIGHT 2</button><button data-night="3">NIGHT 3</button>
+      <button data-night="4">NIGHT 4</button><button data-night="5">NIGHT 5</button><button data-night="6">NIGHT 6</button>
+      <button data-night="7">BONUS NIGHT</button>
+    </div>
+    <button class="back-menu">BACK</button>
+  </section>
+  <section id="gameplay" class="game-screen hidden">
+    <div class="game-top"><span id="nightLabel">NIGHT 1</span><span id="clockLabel">12 AM</span><span id="sanityLabel">SANITY 100%</span></div>
+    <div class="scene"><div class="room-shape" id="roomTitle">MAIN ROOM</div><div class="scene-eyes hidden" id="threatEyes"><span></span><span></span></div><div class="scene-label" id="sceneCaption">LISTEN CAREFULLY</div></div>
+    <div class="status-row"><span id="threatStatus">No movement detected.</span><span>POWER <b id="powerLabel">100%</b></span></div>
+    <div class="meter"><span id="sanityMeter"></span></div>
+    <div class="log" id="gameLog">The night begins. Keep watch.</div>
+    <div class="room-actions">
+      <button data-room="main">MAIN ROOM</button><button data-room="left">LEFT HALL</button><button data-room="right">RIGHT HALL</button>
+      <button data-room="closet">CLOSET</button><button data-room="bed">BED</button><button id="flashButton">FLASHLIGHT</button>
+      <button id="leftDoorButton">LEFT DOOR</button><button id="rightDoorButton">RIGHT DOOR</button><button id="pauseGameButton">PAUSE</button>
+    </div>
+  </section>
+  <section id="infoPanel" class="game-screen hidden">
+    <h2 id="infoTitle">EXTRAS</h2><p id="infoText" class="small-note"></p><button class="back-menu">BACK TO MENU</button>
+  </section>
+  <section id="gameOver" class="game-screen hidden">
+    <h2 id="endTitle">NIGHT OVER</h2><p id="endText" class="small-note"></p><button id="retryButton">TRY AGAIN</button><button class="back-menu">MAIN MENU</button>
+  </section>
+  <div class="footer">FIVE NIGHTS AT FREDDY'S: NIGHTMARE</div>
 </main>
-
 <script type="module">
-
-import { createClient }
-from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-// SUPABASE
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const SUPABASE_URL = "https://frfiosimzgvgifjgwuds.supabase.co";
 const SUPABASE_KEY = "sb_publishable_npGydZkwq0sQq5TUACWyyA_em3kgYwd";
-
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// ELEMENTS
-const form = document.getElementById("accountForm");
-const displayName = document.getElementById("displayName");
-const password = document.getElementById("password");
-
-const message = document.getElementById("message");
-const submitButton = document.getElementById("submitButton");
-const loginButton = document.getElementById("loginButton");
-
-const accountScreen = document.getElementById("accountScreen");
-const welcomeScreen = document.getElementById("welcomeScreen");
-const playerName = document.getElementById("playerName");
-
-function getLoginEmail() {
-  return displayName.value.trim().toLowerCase()
-    + "@players.fnaf-nightmare.com";
-}
-
-// WELCOME SCREEN
-function showWelcome(user) {
-  const name =
-    user.user_metadata?.display_name || "Player";
-
-  accountScreen.classList.add("hidden");
-  welcomeScreen.classList.remove("hidden");
-
-  playerName.textContent = "PLAYER: " + name;
-}
-
-// CREATE ACCOUNT
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  message.textContent = "";
-  submitButton.disabled = true;
-
-  try {
-    const name = displayName.value.trim();
-
-    if (name.length < 3) {
-      throw new Error("Display name must be at least 3 characters.");
-    }
-
-    if (password.value.length < 8) {
-      throw new Error("Password must be at least 8 characters.");
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: getLoginEmail(),
-      password: password.value,
-      options: {
-        data: {
-          username: name,
-          display_name: name
-        }
-      }
-    });
-
-    if (error) throw error;
-
-    if (!data.session) {
-      message.textContent =
-        "Account created, but email confirmation is required. Ask the game administrator to disable email confirmation for username-only registration.";
-      return;
-    }
-
-    showWelcome(data.user);
-
-  } catch (error) {
-    message.textContent = error.message;
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-
-// LOGIN BUTTON
-loginButton.addEventListener("click", async () => {
-  message.textContent = "";
-
-  if (!displayName.value.trim() || !password.value) {
-    message.textContent =
-      "Enter your username and password first.";
-    return;
-  }
-
-  loginButton.disabled = true;
-
-  try {
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email: getLoginEmail(),
-        password: password.value
-      });
-
-    if (error) throw error;
-
-    showWelcome(data.user);
-
-  } catch (error) {
-    message.textContent = error.message;
-  } finally {
-    loginButton.disabled = false;
-  }
-});
-
-// LOG OUT
-document.getElementById("logoutButton")
-.addEventListener("click", async () => {
-
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    document.getElementById("welcomeMessage")
-      .textContent = error.message;
-    return;
-  }
-
-  welcomeScreen.classList.add("hidden");
-  accountScreen.classList.remove("hidden");
-
-  form.reset();
-  message.textContent = "";
-});
-
-// CONTINUE
-document.getElementById("continueButton")
-.addEventListener("click", () => {
-
-  document.getElementById("welcomeMessage")
-    .textContent =
-    "Player setup complete. The next game screen has not been built yet.";
-
-});
-
+const $ = id => document.getElementById(id);
+const form=$("accountForm"), displayName=$("displayName"), password=$("password");
+const message=$("message"), submitButton=$("submitButton"), loginButton=$("loginButton");
+const accountScreen=$("accountScreen"), welcomeScreen=$("welcomeScreen"), playerName=$("playerName");
+let activePlayer="Player", currentNight=1, room="main", sanity=100, power=100, seconds=0, gameTimer=null, paused=false, leftDoor=false, rightDoor=false, toyThreat=false, endoThreat=false;
+function getLoginEmail(){return displayName.value.trim().toLowerCase()+"@players.fnaf-nightmare.com";}
+function showWelcome(user){activePlayer=user.user_metadata?.display_name||"Player";accountScreen.classList.add("hidden");welcomeScreen.classList.remove("hidden");playerName.textContent="PLAYER: "+activePlayer;}
+form.addEventListener("submit",async event=>{event.preventDefault();message.textContent="";submitButton.disabled=true;try{const name=displayName.value.trim();if(name.length<3)throw new Error("Display name must be at least 3 characters.");if(password.value.length<8)throw new Error("Password must be at least 8 characters.");const {data,error}=await supabase.auth.signUp({email:getLoginEmail(),password:password.value,options:{data:{username:name,display_name:name}}});if(error)throw error;if(!data.session){message.textContent="Account created, but email confirmation is required. Ask the game administrator to disable email confirmation for username-only registration.";return;}showWelcome(data.user);}catch(error){message.textContent=error.message;}finally{submitButton.disabled=false;}});
+loginButton.addEventListener("click",async()=>{message.textContent="";if(!displayName.value.trim()||!password.value){message.textContent="Enter your username and password first.";return;}loginButton.disabled=true;try{const {data,error}=await supabase.auth.signInWithPassword({email:getLoginEmail(),password:password.value});if(error)throw error;showWelcome(data.user);}catch(error){message.textContent=error.message;}finally{loginButton.disabled=false;}});
+$("logoutButton").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error){$("welcomeMessage").textContent=error.message;return;}welcomeScreen.classList.add("hidden");accountScreen.classList.remove("hidden");form.reset();message.textContent="";});
+function showOnly(id){["accountScreen","welcomeScreen","mainMenu","nightSelect","gameplay","infoPanel","gameOver"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+$("continueButton").addEventListener("click",()=>{$("menuPlayer").textContent="PLAYER: "+activePlayer;showOnly("mainMenu");});
+$("startNightButton").addEventListener("click",()=>showOnly("nightSelect"));
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.panel;$("infoTitle").textContent=p.toUpperCase();$("infoText").textContent=p==="extras"?"EXTRAS: Animatronic Builder, Custom Night, Spot the Difference, Plushtrap's Adventure, and Nightmare Dee Dee's Night are planned sections.":"This section is being connected to the online player data. Your account system remains separate.";showOnly("infoPanel");}));
+document.querySelectorAll(".back-menu").forEach(b=>b.addEventListener("click",()=>{clearInterval(gameTimer);showOnly("mainMenu");}));
+document.querySelectorAll("[data-night]").forEach(b=>b.addEventListener("click",()=>startNight(Number(b.dataset.night))));
+function log(t){$("gameLog").textContent=t;}
+function setRoom(next){room=next;const names={main:"MAIN ROOM",left:"LEFT HALLWAY",right:"RIGHT HALLWAY",closet:"CLOSET",bed:"BED"};$("roomTitle").textContent=names[next];$("sceneCaption").textContent=next==="main"?"TWO HALLWAYS. ONE CLOSET.":next==="bed"?"RESTORE YOUR SANITY HERE.":"LISTEN FOR MOVEMENT.";if(next==="bed"||next==="main"){sanity=Math.min(100,sanity+5);log("You take a moment to steady yourself.");}else log("You move into the "+names[next].toLowerCase()+".");updateHUD();}
+document.querySelectorAll("[data-room]").forEach(b=>b.addEventListener("click",()=>setRoom(b.dataset.room)));
+function updateHUD(){$("sanityLabel").textContent="SANITY "+Math.max(0,Math.round(sanity))+"%";$("sanityMeter").style.width=Math.max(0,sanity)+"%";$("powerLabel").textContent=Math.max(0,Math.round(power))+"%";$("threatEyes").classList.toggle("hidden",!((endoThreat&&(room==="left"||room==="right"))||(toyThreat&&room==="closet")));$("threatStatus").textContent=toyThreat?"Closet movement detected.":endoThreat?"A sound echoes in the hallway.":"No movement detected.";}
+function startNight(n){currentNight=n;seconds=0;sanity=100;power=100;room="main";paused=false;leftDoor=false;rightDoor=false;toyThreat=false;endoThreat=false;$("nightLabel").textContent=n===7?"BONUS NIGHT":"NIGHT "+n;showOnly("gameplay");setRoom("main");log("12 AM. The shift has started.");clearInterval(gameTimer);gameTimer=setInterval(tick,1000);}
+function tick(){if(paused)return;seconds++;power=Math.max(0,power-.035);if(seconds%12===0){sanity=Math.max(0,sanity-(room==="left"||room==="right"?2:1));}if(seconds===15||seconds===38||seconds===62){endoThreat=true;log("You hear a mechanical laugh from one of the hallways.");}if(seconds===25||seconds===55){toyThreat=true;log("Something is moving inside the closet.");}if(seconds%15===0){if(endoThreat&&((room==="left"&&!leftDoor)||(room==="right"&&!rightDoor))){endGame(false,"An endoskeleton reached you in the hallway.");return;}if(toyThreat&&room==="closet"){endGame(false,"The closet threat caught you.");return;}if(room==="main"||room==="bed"){sanity=Math.min(100,sanity+1);}}const hour=Math.min(6,Math.floor(seconds/15));$("clockLabel").textContent=hour===0?"12 AM":hour+" AM";if(seconds>=90){endGame(true,"You made it to 6 AM. You survived this shift.");return;}if(sanity<=0){endGame(false,"Your sanity faded completely.");return;}updateHUD();}
+$("flashButton").addEventListener("click",()=>{if(power<=0){log("The flashlight has no power.");return;}power=Math.max(0,power-2);if(endoThreat&&(room==="left"||room==="right")){endGame(false,"The flashlight revealed the wrong thing.");return;}if(toyThreat&&room==="closet"){toyThreat=false;log("The flashlight drives the closet movement back.");}else log("The flashlight cuts through the darkness.");updateHUD();});
+$("leftDoorButton").addEventListener("click",()=>{leftDoor=!leftDoor;log("Left door "+(leftDoor?"closed.":"opened."));});
+$("rightDoorButton").addEventListener("click",()=>{rightDoor=!rightDoor;log("Right door "+(rightDoor?"closed.":"opened."));});
+$("pauseGameButton").addEventListener("click",()=>{paused=!paused;$("pauseGameButton").textContent=paused?"RESUME":"PAUSE";log(paused?"Game paused.":"The night continues.");});
+function endGame(won,text){clearInterval(gameTimer);$("endTitle").textContent=won?"6 AM — NIGHT SURVIVED":"NIGHTMARE";$("endText").textContent=text;showOnly("gameOver");}
+$("retryButton").addEventListener("click",()=>startNight(currentNight));
 </script>
-
-
-</script>
-
 </body>
 </html>
