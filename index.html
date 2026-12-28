@@ -105,6 +105,52 @@
   message.textContent='';
  });
 })();
+
+// Run account authentication outside the game module so a game-script error
+// cannot silently prevent the login form from responding.
+(()=>{
+ const form=document.getElementById('authForm');
+ if(!form)return;
+ const URL='https://frfiosimzgvgifjgwuds.supabase.co';
+ const KEY='sb_publishable_npGydZkwq0sQq5TUACWyyA_em3kgYwd';
+ let clientPromise=null;
+ const client=()=>clientPromise||(clientPromise=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient(URL,KEY)));
+ const address=name=>name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.com';
+ const legacy=name=>name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.invalid';
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const message=document.getElementById('authMessage');
+  const submit=document.getElementById('authSubmit');
+  const mode=document.getElementById('switchAuth').dataset.mode==='login'?'login':'signup';
+  const name=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  if(!/^[a-zA-Z0-9_-]{3,20}$/.test(name)){message.textContent='Use 3–20 letters, numbers, underscores, or hyphens.';return;}
+  if(password.length<8){message.textContent='Password must be at least 8 characters.';return;}
+  submit.disabled=true;message.textContent=mode==='login'?'Connecting and signing in…':'Connecting and creating account…';
+  try{
+   const sb=await client();
+   let result;
+   if(mode==='signup'){
+    result=await sb.auth.signUp({email:address(name),password,options:{data:{username:name.toLowerCase(),display_name:name}}});
+   }else{
+    result=await sb.auth.signInWithPassword({email:address(name),password});
+    if(result.error){
+     const primaryError=result.error;
+     result=await sb.auth.signInWithPassword({email:legacy(name),password});
+     if(result.error)throw primaryError;
+    }
+   }
+   if(result.error)throw result.error;
+   if(mode==='signup'&&!result.data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email, then sign in.';return;}
+   if(!result.data.session){message.textContent='Supabase did not return a login session. Check the project authentication settings.';return;}
+   message.textContent='Login successful. Loading your player profile…';
+   window.location.reload();
+  }catch(error){
+   console.error('FNAF account authentication failed:',error);
+   message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
+  }finally{submit.disabled=false;}
+ });
+})();
 </script>
 <script type="module">
 const SUPABASE_URL='https://frfiosimzgvgifjgwuds.supabase.co';
@@ -152,7 +198,7 @@ function renderNightSelect(){$('nightGrid').innerHTML=Array.from({length:7},(_,i
 function renderSettings(){$('settingsName').textContent=player.name;$('settingsAccount').textContent=player.guest?'Guest session':'Username-only account';$('settingsLogout').classList.toggle('hidden',player.guest);$('soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF');}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function authAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.com';}function legacyAuthAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.invalid';}
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();const mode=$('switchAuth').dataset.mode==='login'?'login':'signup';const name=$('username').value.trim();const password=$('password').value;if(!/^[a-zA-Z0-9_-]{3,20}$/.test(name)){$('authMessage').textContent='Use 3–20 letters, numbers, underscores, or hyphens.';return;}if(password.length<8){$('authMessage').textContent='Password must be at least 8 characters.';return;}if(!supabase){$('authMessage').textContent='Account service is unavailable. You can still use Play as Guest.';return;}$('authSubmit').disabled=true;$('authMessage').textContent=mode==='signup'?'Creating account…':'Signing in…';try{let result;if(mode==='signup')result=await supabase.auth.signUp({email:authAddress(name),password,options:{data:{username:name.toLowerCase(),display_name:name}}});else{result=await supabase.auth.signInWithPassword({email:authAddress(name),password});if(result.error){const firstError=result.error;result=await supabase.auth.signInWithPassword({email:legacyAuthAddress(name),password});if(result.error)throw firstError;}}if(result.error)throw result.error;if(mode==='signup'&&!result.data.session){$('authMessage').textContent='Account was created, but Supabase is still requiring email confirmation. Disable Confirm email in Supabase Authentication settings, then try signing in.';return;}const user=result.data.user;await setPlayer(user,name);}catch(err){$('authMessage').textContent=err.message||'Could not sign in.';}finally{$('authSubmit').disabled=false;}});
+
 /* Auth mode switching is wired by the standalone script above. */
 async function setPlayer(user,name){player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);if(supabase){try{const{data,error}=await supabase.from('fnaf_player_saves').select('save_data').eq('user_id',player.id).maybeSingle();if(error)console.warn('Cloud save table unavailable; keeping local/account backup.',error.message);else if(data?.save_data)profile=mergeProfile(profile,data.save_data);}catch(e){console.warn('Cloud save unavailable; keeping local/account backup.',e);}}profile.unlocked.push('welcome');profile.unlocked=[...new Set(profile.unlocked)];if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}saveProfile();lastCloudBackupAt=0;syncLeaderboard(true).catch(()=>{});$('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');}
 $('guestButton').addEventListener('click',()=>{player={id:'guest-'+Math.random().toString(36).slice(2),name:'Guest',guest:true};profile=defaultProfile();show('mainMenu');});
