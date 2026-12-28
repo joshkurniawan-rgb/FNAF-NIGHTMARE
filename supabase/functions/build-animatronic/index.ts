@@ -10,6 +10,11 @@ const allowedShapes = ["bear", "bunny", "fox", "bird", "shadow", "endo", "spider
 const allowedBehaviors = ["patrol", "stalk", "guard"];
 const allowedRooms = ["random", "main", "left", "right", "closet", "bed"];
 const allowedModules = ["musicBox", "flashlight", "door", "sanity"];
+const allowedEars = ["none", "round", "short", "long", "pointed"];
+const allowedMouths = ["grin", "beak", "jaw", "stitches", "plain", "dark"];
+const allowedAppendages = ["none", "wings", "cables", "extraArms", "spiderLegs", "tail", "horns", "antennae"];
+const allowedMarkings = ["none", "stripes", "cracks", "spots", "patches"];
+const allowedMaterials = ["metal", "fabric", "plastic", "shadow", "mixed"];
 
 const schema = {
   type: "object",
@@ -19,7 +24,13 @@ const schema = {
     type: { type: "string", enum: allowedTypes },
     visualDescription: { type: "string" },
     silhouette: { type: "string", enum: allowedShapes },
-    bodyColor: { type: "string" },
+    earStyle: { type: "string", enum: allowedEars },
+    eyeCount: { type: "integer", minimum: 0, maximum: 3 },
+    mouthStyle: { type: "string", enum: allowedMouths },
+    appendages: { type: "string", enum: allowedAppendages },
+    markingPattern: { type: "string", enum: allowedMarkings },
+    material: { type: "string", enum: allowedMaterials },
+    bodyColor: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" },
     eyeColor: { type: "string" },
     accentColor: { type: "string" },
     speed: { type: "number" },
@@ -41,7 +52,7 @@ const schema = {
     limitations: { type: "array", items: { type: "string" } },
   },
   required: [
-    "name", "type", "visualDescription", "silhouette", "bodyColor", "eyeColor",
+    "name", "type", "visualDescription", "silhouette", "earStyle", "eyeCount", "mouthStyle", "appendages", "markingPattern", "material", "bodyColor", "eyeColor",
     "accentColor", "speed", "behavior", "preferredRoom", "modules", "sanityStages",
     "attackCue", "counterHint", "limitations",
   ],
@@ -78,6 +89,12 @@ function normalizeSpec(raw: Record<string, unknown>) {
     type: allowedTypes.includes(String(raw.type)) ? raw.type : "Other",
     visualDescription: String(raw.visualDescription ?? "").trim().slice(0, 700),
     silhouette: allowedShapes.includes(String(raw.silhouette)) ? raw.silhouette : "custom",
+    earStyle: allowedEars.includes(String(raw.earStyle)) ? raw.earStyle : "short",
+    eyeCount: Math.round(clamp(raw.eyeCount, 0, 3, 2)),
+    mouthStyle: allowedMouths.includes(String(raw.mouthStyle)) ? raw.mouthStyle : "dark",
+    appendages: allowedAppendages.includes(String(raw.appendages)) ? raw.appendages : "none",
+    markingPattern: allowedMarkings.includes(String(raw.markingPattern)) ? raw.markingPattern : "none",
+    material: allowedMaterials.includes(String(raw.material)) ? raw.material : "mixed",
     bodyColor: safeHex(raw.bodyColor, "#5a4636"),
     eyeColor: safeHex(raw.eyeColor, "#ff1e1e"),
     accentColor: safeHex(raw.accentColor, "#c49a65"),
@@ -133,6 +150,7 @@ Deno.serve(async (req: Request) => {
     "A design can use multiple modules when the player requests more than one countermeasure.",
     "Use a sensible preferredRoom and behavior from the description.",
     "If no countermeasure is specified, use flashlight as the default counter so the game remains playable.",
+    "Preserve visible details as renderable traits: earStyle, eyeCount, mouthStyle, appendages, markingPattern, and material. Use eyeCount 0-3 to match the player's description; select appendages for clearly requested wings, cables, extra arms, spider legs, a tail, horns, or antennae.",
     "Choose bodyColor, eyeColor, and accentColor as six-digit hex values that match the requested design.",
     "Do not output HTML, CSS, JavaScript, executable code, or instructions for external games. This must be data-only for the FNAF: NIGHTMARE Custom Night system.",
     "Set limitations to an empty array when the entire request is representable. If a requested feature cannot be represented by the available game mechanics, preserve its intent in visualDescription and briefly explain that limitation."
