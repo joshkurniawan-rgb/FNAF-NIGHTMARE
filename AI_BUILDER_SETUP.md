@@ -37,6 +37,6 @@ The AI maps a description to these actual Custom Night mechanics:
 - **Door close:** close the matching LEFT or RIGHT hallway door.
 - **Sanity stages:** warning, appearance/static, and critical thresholds configured as percentages.
 
-Multiple modules can be attached to one custom animatronic. Its appearance, room preference, patrol/stalk/guard behavior, speed, audio cue, and counter hint are saved with the profile.
+Multiple modules can be attached to one custom animatronic. Appearance fields include body shape, ear style, eye count, mouth style (including visible teeth), multiple appendages, multiple markings, accessories such as top hats and bow ties, material, and body/eye/accent colors. Room preference, patrol/stalk/guard behavior, speed, audio cue, counter hint, and sanity thresholds are saved with the profile.
 
 A request for a mechanic the current game does not implement is described in the generated design's limitations rather than being falsely reported as playable.
