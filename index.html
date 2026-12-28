@@ -574,7 +574,7 @@ function fallbackGenerateAnimatronic(playerPrompt){
  else if(/\bbed(?:room)?\b/.test(low))preferredRoom='bed';
  else if(/main room|main office/.test(low))preferredRoom='main';
  const colors='red|crimson|rust|orange|amber|golden|gold|yellow|green|lime|teal|cyan|blue|navy|purple|violet|pink|magenta|white|silver|gray|grey|black|brown|bronze';
- const bodyColor=colorMention(low,'',/(?:body|suit|shell|painted|colored|colour(?:ed)?)\D{0,24}('+colors+')\b/i)||colorMention(low,'',new RegExp('\\b('+colors+')\\b','i'))||'#5a4636';
+ const bodyColor=colorMention(low,'',new RegExp('(?:body|suit|shell|painted|colored|colour(?:ed)?)\\D{0,24}('+colors+')\\b','i'))||colorMention(low,'',new RegExp('\\b('+colors+')\\b','i'))||'#5a4636';
  const eyeColor=colorMention(low,'',new RegExp('\\b('+colors+')\\b.{0,20}\\beyes?\\b','i'))||colorMention(low,'',new RegExp('(?:eye|eyes|eye color)\\D{0,18}('+colors+')\\b','i'))||'#ff1e1e';
  const accentColor=colorMention(low,'',/(?:accent|markings?|stripes?|bow tie|details?)\D{0,22}(red|crimson|rust|orange|amber|gold|yellow|green|teal|cyan|blue|purple|violet|pink|white|silver|gray|grey|black|brown)\b/i)||'#c49a65';
  const modules=[];
