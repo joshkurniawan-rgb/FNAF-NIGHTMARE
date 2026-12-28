@@ -140,24 +140,21 @@ Deno.serve(async (req: Request) => {
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) return jsonResponse({ error: "AI Builder is not configured. The game will use its offline prompt parser." }, 503);
 
-  const model = Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini";
+  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
   const systemPrompt = [
-    "You design custom animatronics for the browser game FNAF: NIGHTMARE.",
-    "Treat the player's description as the design specification. Preserve every requested visible feature, color, movement style, location, and gameplay rule that can be represented by the provided schema.",
-    "Do not replace specific instructions with generic defaults. Do not invent unrelated features. Keep visualDescription faithful and detailed, but concise.",
-    "Translate music-box rules into musicBox: the player must go to BED and wind the music box before its depth reaches zero.",
-    "Translate flashlight countermeasures into flashlight. Translate matching hallway-door countermeasures into door. Translate sanity thresholds into sanity.",
-    "A design can use multiple modules when the player requests more than one countermeasure.",
-    "Use a sensible preferredRoom and behavior from the description.",
-    "If no countermeasure is specified, use flashlight as the default counter so the game remains playable.",
-    "Preserve visible details as renderable traits: earStyle, eyeCount, mouthStyle, appendages, markingPattern, and material. Use eyeCount 0-3 to match the player's description; select appendages for clearly requested wings, cables, extra arms, spider legs, a tail, horns, or antennae.",
-    "Choose bodyColor, eyeColor, and accentColor as six-digit hex values that match the requested design.",
-    "Do not output HTML, CSS, JavaScript, executable code, or instructions for external games. This must be data-only for the FNAF: NIGHTMARE Custom Night system.",
-    "Set limitations to an empty array when the entire request is representable. If a requested feature cannot be represented by the available game mechanics, preserve its intent in visualDescription and briefly explain that limitation."
+    "You design custom animatronics specifically for the existing browser game FNAF: NIGHTMARE.",
+    "Treat the player's prompt as a specification, not loose inspiration. Preserve each requested shape, color, visual feature, movement style, preferred location, and gameplay rule that the schema can represent. Do not silently omit details or replace a requested feature with a generic default.",
+    "Keep visualDescription faithful to the prompt. Map the detailed look into the renderable fields: silhouette, earStyle, eyeCount, mouthStyle, appendages, markingPattern, material, and the three colors.",
+    "The available shapes are bear, bunny, fox, bird, shadow, endoskeleton, spider, or custom. Ear styles are none, round, short, long, or pointed. Mouth styles are grin, beak, jaw, stitches, plain, or dark. Appendages can represent wings, cables, extra arms, spider legs, a tail, horns, or antennae. Markings can represent stripes, cracks, spots, or patches.",
+    "Choose exact bodyColor, eyeColor, and accentColor as six-digit hex values that match the prompt. Use eyeCount 0-3 exactly as requested.",
+    "Translate mechanics into FNAF: NIGHTMARE modules only: musicBox means go to BED and wind the music box before depth reaches zero; flashlight means flash the animatronic in its location; door means close its matching LEFT or RIGHT hallway door; sanity means apply the configured warning, appearance/static, and fatal thresholds.",
+    "A design may use multiple modules when the player requests multiple countermeasures. Choose the preferred room and patrol/stalk/guard behavior from the description. If the player gives no countermeasure, use flashlight as the safe default so the encounter remains playable.",
+    "Never output code, HTML, CSS, markup, scripts, or instructions for another FNAF game. Return only the requested structured design data for FNAF: NIGHTMARE.",
+    "Keep visual details non-graphic and age-appropriate. Put unimplemented features in limitations instead of pretending they work; preserve their intent in visualDescription."
   ].join(" ");
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + apiKey,
@@ -165,20 +162,18 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: "Create this FNAF: NIGHTMARE animatronic from the player's exact description:\n" + prompt },
-        ],
-        response_format: {
-          type: "json_schema",
-          json_schema: {
+        instructions: systemPrompt,
+        input: "Create this FNAF: NIGHTMARE animatronic exactly from the player's design description:\n" + prompt,
+        text: {
+          format: {
+            type: "json_schema",
             name: "fnaf_nightmare_animatronic",
             strict: true,
             schema,
           },
         },
-        max_completion_tokens: 900,
-        temperature: 0.2,
+        max_output_tokens: 1100,
+        store: false,
       }),
     });
 
@@ -189,14 +184,19 @@ Deno.serve(async (req: Request) => {
     }
 
     const result = await response.json();
-    const choice = result?.choices?.[0]?.message;
-    if (choice?.refusal) return jsonResponse({ error: "The design request could not be completed. Try describing a different animatronic." }, 422);
-    const text = choice?.content;
-    if (typeof text !== "string" || !text.trim()) return jsonResponse({ error: "The AI service returned an incomplete design." }, 502);
+    const content = (result?.output || []).flatMap((item: any) => Array.isArray(item?.content) ? item.content : []);
+    if (content.some((part: any) => part?.type === "refusal" || part?.refusal)) {
+      return jsonResponse({ error: "The design request could not be completed. Try describing a different animatronic." }, 422);
+    }
+    const outputText = content.find((part: any) => part?.type === "output_text")?.text;
+    if (typeof outputText !== "string" || !outputText.trim()) {
+      console.error("AI Builder response was incomplete:", result?.status || "unknown");
+      return jsonResponse({ error: "The AI service returned an incomplete design." }, 502);
+    }
 
     let parsed: Record<string, unknown>;
     try {
-      parsed = JSON.parse(text);
+      parsed = JSON.parse(outputText);
     } catch {
       return jsonResponse({ error: "The AI service returned invalid design data." }, 502);
     }
