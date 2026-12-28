@@ -364,49 +364,6 @@ function showWelcome(user) {
   }
 }
 // ==================================
-// LOGIN BUTTON
-// ==================================
-
-loginButton.addEventListener("click", async () => {
-
-  message.textContent = "";
-  loginButton.disabled = true;
-
-  try {
-
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email: getLoginEmail(),
-        password: password.value
-      });
-
-    if (error) throw error;
-
-  await  showWelcome(data.user);
-
-  } catch (error) {
-
-    message.textContent = error.message;
-
-  } finally {
-
-    loginButton.disabled = false;
-
-  }
-
-});
-// ==================================
-// CHECK EXISTING SESSION
-// ==================================
-
-const { data: sessionData } =
-  await supabase.auth.getSession();
-
-if (sessionData.session) {
-await  showWelcome(sessionData.session.user);
-}
-
-// ==================================
 // LOG OUT
 // ==================================
 
