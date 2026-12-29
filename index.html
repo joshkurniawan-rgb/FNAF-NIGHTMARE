@@ -681,20 +681,17 @@ window.addEventListener('fnaf-authenticated',event=>{
  const msg=$('authMessage');if(msg)msg.textContent='Signed in. Connecting your leaderboard session…';
  let finished=false;
  const fallback=setTimeout(()=>{if(!finished&&screen==='authScreen'){console.warn('Profile startup watchdog: using local profile fallback.');forceLocalPlayer(user,name);}},2500);
- const adoptSession=async()=>{
-  if(session&&supabase){
-   const{error}=await supabase.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
-   if(error)throw error;
-  }
-  return setPlayer(user,name);
- };
+ // The login form already persisted the session in shared browser storage.
+ // Do not adopt it again from a second Supabase client: its auth lock can stall.
+ const adoptSession=()=>setPlayer(user,name);
  adoptSession().then(()=>{finished=true;clearTimeout(fallback);}).catch(error=>{finished=true;clearTimeout(fallback);console.error('Could not initialize the signed-in account session:',error);forceLocalPlayer(user,name);});
 });
 if(window.__fnafAuthenticatedUser){
  const user=window.__fnafAuthenticatedUser,session=window.__fnafAuthenticatedSession;
  window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;
- Promise.resolve(session&&supabase?supabase.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token}):null)
-  .then(()=>setPlayer(user)).catch(error=>{console.error('Could not restore player profile:',error);});
+ // The standalone login client has already persisted this session.
+ // Open the local profile immediately instead of re-adopting through a second client.
+ Promise.resolve().then(()=>setPlayer(user)).catch(error=>{console.error('Could not restore player profile:',error);forceLocalPlayer(user,user.user_metadata?.display_name||user.user_metadata?.username||'Player');});
 }
 
 function getPersistentGuestId(){try{let id=localStorage.getItem(GUEST_ID_KEY);if(!id){id='guest-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);localStorage.setItem(GUEST_ID_KEY,id);}return id;}catch{return 'guest-local';}}
