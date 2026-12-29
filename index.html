@@ -870,6 +870,12 @@ function renderAchievements(){
  }).join('');
 }
 function openDexFile(id){const d=DEX.find(x=>x.id===id);if(!d)return;$('dexFileName').textContent=d.name.toUpperCase();$('dexFileAppearance').textContent=d.appearance||'Not documented.';$('dexFileDescription').textContent=d.description||'Not documented.';$('dexFileMechanics').textContent=d.mechanics;$('dexFileCounter').textContent=d.counter;$('dexFileLore').textContent=d.lore;$('dexFile').classList.remove('hidden');$('dexFile').scrollIntoView({behavior:'smooth',block:'nearest'});}function renderDex(){$('dexCount').textContent=profile.dex.filter(id=>DEX.some(d=>d.id===id)).length+' / '+DEX.length+' DISCOVERED';$('dexGrid').innerHTML=DEX.map(d=>`<button class="dex-card dex-name ${profile.dex.includes(d.id)?'unlocked':''}" data-action="dex-open" data-dex="${d.id}">${esc(d.name)}<small>${profile.dex.includes(d.id)?'DISCOVERED':'FILE AVAILABLE'}</small></button>`).join('');}
+function applyOwnerAccess(){
+ if(!player?.isOwner)return;
+ profile.unlocked=ACHIEVEMENTS.map(a=>a.id);
+ profile.dex=DEX.map(d=>d.id);
+ profile.maxNight=6;
+}
 function renderNightSelect(){
  const highest=Math.max(1,Math.min(6,Number(profile.maxNight)||1));
  $('nightGrid').innerHTML=Array.from({length:6},(_,i)=>i+1).map(n=>{
@@ -919,6 +925,7 @@ function setPlayer(user,name){
     const {data,error}=await withTimeout(supabase.from('fnaf_player_saves').select('save_data').eq('user_id',uid).maybeSingle(),3000,'Cloud profile lookup');
     if(error)throw error;
     if(data?.save_data&&player.id===uid&&!player.guest)profile=mergeProfile(profile,data.save_data);
+    applyOwnerAccess();
     cloudProfileLoaded=true;
    }catch(error){console.warn('Cloud save unavailable; preserving the existing remote save until it can be loaded.',error);}
   }
@@ -938,6 +945,7 @@ function forceLocalPlayer(user,name){
   player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
   playerPlaytimeReady=false;
   profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);profile.unlocked=[...new Set([...(profile.unlocked||[]),'welcome'])];
+  applyOwnerAccess();
   if(player.isOwner){
    profile.unlocked=ACHIEVEMENTS.map(a=>a.id);
    profile.dex=DEX.map(d=>d.id);
