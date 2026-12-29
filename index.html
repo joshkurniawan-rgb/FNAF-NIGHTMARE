@@ -661,7 +661,7 @@ async function loadLeaderboards(forceSync=false){
  try{
   const{data,error}=await supabase.from('fnaf_leaderboard')
    .select('user_id,display_name,wins,nights_completed,total_playtime')
-   .order(column,{ascending:false}).order('display_name',{ascending:true}).limit(10);
+   .order(column,{ascending:false}).order('display_name',{ascending:true}).not('display_name','ilike','guest').limit(10);
   if(token!==leaderboardLoadSequence)return;
   if(error)throw error;
   // A Guest is not an authenticated leaderboard identity. Also hide any legacy
@@ -685,7 +685,7 @@ async function loadLeaderboards(forceSync=false){
     if(!mine)standing.textContent='Your player account has not submitted a score yet.';
     else{
      const{count,error:rankError}=await supabase.from('fnaf_leaderboard')
-      .select('user_id',{count:'exact',head:true}).gt(column,Number(mine[column])||0).neq('display_name','Guest');
+      .select('user_id',{count:'exact',head:true}).gt(column,Number(mine[column])||0).not('display_name','ilike','guest');
      if(token!==leaderboardLoadSequence)return;
      if(rankError)throw rankError;
      standing.textContent='YOUR WORLDWIDE RANK: #'+((Number(count)||0)+1)+' · '+(currentBoard==='wins'?Number(mine[column]||0)+' wins':currentBoard==='nights'?Number(mine[column]||0)+' nights completed':formatPlaytime(mine[column]));
