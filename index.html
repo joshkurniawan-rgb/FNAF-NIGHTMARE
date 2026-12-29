@@ -1050,6 +1050,7 @@ async function loadLeaderboards(forceSync=false){
  if(token!==leaderboardLoadSequence)return;
  if(!supabase){
   notice.textContent='WORLDWIDE LEADERBOARD OFFLINE · '+(supabaseInitError?.message||'Could not connect to the shared account database.');
+  $('leaderboardSQL')?.closest('details')?.setAttribute('open','');
   standing.textContent=player.guest?'Guest progress is not submitted or listed. You can still view global rankings when the connection returns.':'Your account progress stays saved locally until the global database connection is available.';
   $('leaderboardRows').innerHTML='<tr><td colspan="3">Worldwide players could not be loaded. Check your connection and refresh.</td></tr>';
   return;
@@ -1101,6 +1102,7 @@ async function loadLeaderboards(forceSync=false){
  }catch(error){
   if(token!==leaderboardLoadSequence)return;
   notice.textContent='WORLDWIDE LEADERBOARD DATABASE NOT READY · '+(error?.message||'Unknown database error')+'. Run the Supabase setup SQL once, then refresh.';
+  $('leaderboardSQL')?.closest('details')?.setAttribute('open','');
   standing.textContent=player.guest?'GUEST MODE · Guest accounts are not listed or submitted.':'Your scores are only shared after the Supabase leaderboard migration is active.';
   $('leaderboardRows').innerHTML='<tr><td colspan="3">The shared leaderboard table is unavailable. Apply the database migration and refresh.</td></tr>';
  }
