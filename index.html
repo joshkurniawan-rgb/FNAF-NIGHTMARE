@@ -699,7 +699,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    event.preventDefault();event.stopImmediatePropagation();lastPointerButton=null;lastPointerAt=0;return;
   }
   const handled=handle(event);
-  if(handled){lastPointerButton=null;lastPointerAt=0;}
+  if(handled){lastPointerButton=null;lastPointerAt=0;return;}
+  const actionButton=event.target?.closest?.('button[data-action]');
+  if(actionButton&&typeof window.__fnafDispatchAction==='function'){
+   event.preventDefault();event.stopImmediatePropagation();
+   window.__fnafDispatchAction(actionButton);
+  }
  },true);
 })();
 </script>
@@ -841,6 +846,10 @@ function cancelFnafPointerFallback(){
  clearTimeout(pendingPointerButtonAction.timer);
  pendingPointerButtonAction=null;
 }
+window.__fnafDispatchAction=button=>{
+ cancelFnafPointerFallback();
+ dispatchFnafButton(button);
+};
 document.addEventListener('pointerup',queueFnafPointerFallback,true);
 document.addEventListener('pointercancel',cancelFnafPointerFallback,true);
 document.addEventListener('click',routeFnafButtonEvent,true);
