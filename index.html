@@ -285,6 +285,7 @@ button:hover:not(:disabled),button:focus-visible{background:linear-gradient(180d
 #mainMenu .hero-jaw{animation:jawTick 6.7s steps(1,end) infinite;transform-origin:50% 0}
 #mainMenu .hero-caption{font-weight:900;color:#ffb0c0;text-shadow:0 0 12px #ff234e;animation:captionBlink 3.8s steps(1,end) infinite}
 #mainMenu .menu-actions button{position:relative;overflow:hidden;background:linear-gradient(90deg,#2e0c19,#09060d);border-color:#8b344b;border-left-color:#df4567}
+#mainMenu .menu-actions{position:relative;z-index:30;pointer-events:auto}#mainMenu .menu-actions button,#mainMenu #menuSoundToggle{position:relative;z-index:31;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 #mainMenu .menu-actions button:after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:24%;background:linear-gradient(90deg,transparent,#ffb1c033,transparent);transform:skewX(-20deg);animation:buttonScan 7s linear infinite;pointer-events:none}
 #mainMenu .menu-actions button:nth-of-type(2n){border-left-color:#7c5265}
 #mainMenu .audio-chip{flex:0 0 auto;width:auto;min-height:30px;padding:6px 9px;font:900 10px monospace;letter-spacing:.1em;color:#ffb5c3;background:#210b15;border-color:#9d3d58;box-shadow:0 0 10px #b5224a33}
@@ -575,6 +576,67 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 // Keep guest access responsive even if the account SDK or game startup is delayed.
 (()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{window.__fnafGuestRequested=true;guest.disabled=true;guest.textContent='STARTING GUEST…';document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));const menuPlayer=document.getElementById('menuPlayer');if(menuPlayer)menuPlayer.textContent='GUEST';const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
 </script>
+<script>
+/* Main-menu controls are wired before the game module so they remain responsive
+   even while profile loading or the larger game script is still starting. */
+(()=>{
+ const routes={
+  'open-nights':'nightSelect',
+  'open-extras':'extrasScreen',
+  'open-dex':'dexScreen',
+  'open-achievements':'achievementsScreen',
+  'open-leaderboards':'leaderboardScreen',
+  'open-settings':'settingsScreen'
+ };
+ const ids=['authScreen','welcomeScreen','mainMenu','nightSelect','extrasScreen','achievementsScreen','dexScreen','leaderboardScreen','settingsScreen','plushtrapScreen','bossRushScreen','deeDeeScreen','builderScreen','customScreen','endScreen'];
+ let lastPointerButton=null,lastPointerAt=0;
+ const fallbackOpen=id=>{
+  if(!ids.includes(id))return false;
+  document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!==id));
+  const game=document.getElementById('gameRoot');if(game)game.classList.add('hidden');
+  ['noteModal','pauseModal','goldenModal'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));
+  window.__fnafPendingMenuScreen=id;
+  return true;
+ };
+ const navigate=id=>{
+  try{
+   if(typeof window.__fnafMenuNavigate==='function')return window.__fnafMenuNavigate(id);
+   return fallbackOpen(id);
+  }catch(error){
+   console.error('Main menu navigation failed:',error);
+   fallbackOpen(id);
+   return false;
+  }
+ };
+ const toggleAudio=()=>{
+  try{
+   if(typeof window.__fnafToggleAudio==='function')window.__fnafToggleAudio();
+   else window.__fnafPendingAudioToggle=true;
+  }catch(error){console.error('Menu audio toggle failed:',error);}
+ };
+ const handle=(event)=>{
+  const audio=event.target?.closest?.('#menuSoundToggle');
+  if(audio){event.preventDefault();event.stopImmediatePropagation();toggleAudio();return true;}
+  const button=event.target?.closest?.('#mainMenu .menu-actions button[data-action]');
+  if(!button)return false;
+  const id=routes[button.dataset.action];if(!id)return false;
+  event.preventDefault();event.stopImmediatePropagation();navigate(id);return true;
+ };
+ document.addEventListener('pointerup',event=>{
+  if(handle(event)){
+   const button=event.target?.closest?.('#menuSoundToggle, #mainMenu .menu-actions button[data-action]');
+   lastPointerButton=button;lastPointerAt=Date.now();
+  }
+ },true);
+ document.addEventListener('click',event=>{
+  const target=event.target?.closest?.('#menuSoundToggle, #mainMenu .menu-actions button[data-action]');
+  if(target&&target===lastPointerButton&&Date.now()-lastPointerAt<900){
+   event.preventDefault();event.stopImmediatePropagation();return;
+  }
+  handle(event);
+ },true);
+})();
+</script>
 <script type="module">
 const SUPABASE_URL='https://frfiosimzgvgifjgwuds.supabase.co';
 const SUPABASE_KEY='sb_publishable_npGydZkwq0sQq5TUACWyyA_em3kgYwd';
@@ -666,6 +728,8 @@ function writePendingPlaytime(seconds){try{localStorage.setItem(PENDING_PLAYTIME
 function activatePlayerPlaytime(){if(playerPlaytimeReady)return;const pending=readPendingPlaytime();profile.stats=profile.stats||{wins:0,nights_completed:0,total_playtime:0};profile.stats.total_playtime=Math.max(0,Number(profile.stats.total_playtime)||0)+pending;try{localStorage.removeItem(PENDING_PLAYTIME_KEY);}catch(e){}playerPlaytimeReady=true;playtimeLastAt=Date.now();playtimeLastSaveAt=playtimeLastAt;renderStats();}
 function updatePlaytimeCounter(forceHidden=false){const now=Date.now(),elapsed=Math.max(0,Math.min(5,(now-playtimeLastAt)/1000));playtimeLastAt=now;if((document.visibilityState==='hidden'&&!forceHidden)||elapsed<=0)return;if(playerPlaytimeReady){profile.stats=profile.stats||{wins:0,nights_completed:0,total_playtime:0};profile.stats.total_playtime=(Number(profile.stats.total_playtime)||0)+elapsed;renderStats();if(now-playtimeLastSaveAt>=30000){playtimeLastSaveAt=now;saveProfile();}}else writePendingPlaytime(readPendingPlaytime()+elapsed);}
 function show(id){stopAllTimers();stopAmbience();stopMenuSoundscape();screen=id;screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('gameRoot').classList.add('hidden');$('noteModal').classList.add('hidden');$('pauseModal').classList.add('hidden');$('goldenModal').classList.add('hidden');if(id==='mainMenu'){renderStats();if(soundOn&&audioCtx?.state==='running')startMenuSoundscape();}if(id==='nightSelect')renderNightSelect();if(id==='achievementsScreen')renderAchievements();if(id==='dexScreen')renderDex();if(id==='settingsScreen')renderSettings();if(id==='leaderboardScreen'){loadLeaderboards(true);leaderboardRefreshTimer=window.setInterval(()=>loadLeaderboards(false),30000);}}
+window.__fnafMenuNavigate=id=>{if(!screens.includes(id))return false;show(id);return true;};
+if(window.__fnafPendingMenuScreen){const pending=window.__fnafPendingMenuScreen;window.__fnafPendingMenuScreen=null;window.__fnafMenuNavigate(pending);}
 function stopAllTimers(){if(gameTimer){clearInterval(gameTimer);gameTimer=null;}if(extraTimer){clearInterval(extraTimer);extraTimer=null;}if(leaderboardRefreshTimer){clearInterval(leaderboardRefreshTimer);leaderboardRefreshTimer=null;}}
 
 function handleFnafActionButton(b){const a=b.dataset.action;switch(a){case'continue':if(player?.id&&player.id!=='guest'){show('mainMenu');}else{show('authScreen');}break;case'menu':show('mainMenu');break;case'bonus-box':tapBonusBox();break;case'open-nights':show('nightSelect');break;case'open-extras':show('extrasScreen');break;case'open-achievements':show('achievementsScreen');break;case'open-dex':show('dexScreen');break;case'dex-open':openDexFile(b.dataset.dex);break;case'dex-close':$('dexFile').classList.add('hidden');break;case'open-leaderboards':show('leaderboardScreen');break;case'leaderboard-refresh':loadLeaderboards(true);break;case'open-settings':show('settingsScreen');break;case'select-night':if(!player.isOwner&&+b.dataset.night===7&&!profile.bonusUnlocked){toast('Beat Night 6 and press the victory-screen box 50 times first.');show('nightSelect');break;}startNight(+b.dataset.night);break;case'begin-night':beginNight();break;case'ignore-golden':$('goldenModal').classList.add('hidden');if(game){game.log='You look away from the Custom Night golden figure.';renderGame();}break;case'pause':pauseGame();break;case'resume':resumeGame();break;case'quit-night':game=null;show('mainMenu');break;case'retry-night':startNight(game?.night||1);break;case'night-select':show('nightSelect');break;case'room-left':moveRoom('left');break;case'room-main':moveRoom('main');break;case'room-right':moveRoom('right');break;case'room-bed':moveRoom('bed');break;case'room-closet':moveRoom('closet');break;case'flash':useFlash();break;case'door-left':setDoor('left');break;case'door-right':setDoor('right');break;case'listen':listen();break;case'wind-box':windMusicBox();break;case'shake':shakeOff();break;case'under-bed':goUnderBed();break;case'visor':visorScan();break;case'extras':show('extrasScreen');break;case'plushtrap':show('plushtrapScreen');startPlush();break;case'plush-listen':plushAction('listen');break;case'plush-flash':plushAction('flash');break;case'plush-hide':plushAction('hide');break;case'plush-new-run':createPlushAdventure();break;case'plush-load-slot':loadPlushAdventure(b.dataset.slot);break;case'plush-delete-slot':deletePlushAdventure(b.dataset.slot);break;case'plush-area':travelAdventure(b.dataset.area);break;case'plush-tile':moveAdventureTo(Number(b.dataset.x),Number(b.dataset.y));break;case'plush-move':moveAdventure(Number(b.dataset.dx),Number(b.dataset.dy));break;case'plush-battle-action':rpgPlushAction(b.dataset.move);break;case'bossrush':show('bossRushScreen');startBoss();break;case'boss-dodge':bossAction('dodge');break;case'boss-block':bossAction('block');break;case'boss-strike':bossAction('strike');break;case'boss-add':addRushBoss(b.dataset.bossId);break;case'boss-remove':extras.boss.lineup=extras.boss.lineup.filter(x=>x.id!==b.dataset.bossId);renderBossRush();break;case'boss-up':{const n=Number(b.dataset.index);if(n>0){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n-1,0,q);}renderBossRush();break;}case'boss-down':{const n=Number(b.dataset.index);if(n<extras.boss.lineup.length-1){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n+1,0,q);}renderBossRush();break;}case'boss-start':startBossRush();break;case'boss-battle-action':rpgBossRushAction(b.dataset.move);break;case'boss-reset':startBoss();break;case'deedee':show('deeDeeScreen');break;case'dee-start':startDeeNight();break;case'builder':show('builderScreen');renderBuilder();break;case'builder-create':createBuilder();break;case'builder-mode-ai':setBuilderMode('ai');break;case'builder-mode-manual':setBuilderMode('manual');break;case'builder-generate':runAIBuild();break;case'builder-save-generated':saveGeneratedAnimatronic();break;case'builder-delete':{const p=loadProfile(),index=Number(b.dataset.index),item=p.builder?.[index];if(item){delete customAI['custom_'+item.id];p.builder.splice(index,1);profile=p;saveProfile();renderBuilder();toast(item.name+' deleted.');}break;}case'builder-toggle':{const p=loadProfile(),item=p.builder?.[Number(b.dataset.index)];if(item){item.enabledInCustomNight=!item.enabledInCustomNight;profile=p;saveProfile();renderBuilder();toast(item.name+(item.enabledInCustomNight?' enabled':' disabled')+' in Custom Night.');}break;}case'custom':show('customScreen');renderCustom();break;case'custom-start':startNight(1,customAI);break;case'logout':logout();break;}}
@@ -1774,6 +1838,8 @@ function setSoundEnabled(on){
  if(soundOn){unlockFnafAudio();if(game&&!game.paused&&!game.ended)resumeAmbience();else if(screen==='mainMenu')startMenuSoundscape();}
  else{stopAmbience();stopMenuSoundscape();if(audioCtx&&audioMaster)audioGain(0,.05);}
 }
+window.__fnafToggleAudio=()=>setSoundEnabled(!soundOn);
+if(window.__fnafPendingAudioToggle){window.__fnafPendingAudioToggle=false;window.__fnafToggleAudio();}
 const menuAudioButton=$('menuSoundToggle');
 if(menuAudioButton)menuAudioButton.addEventListener('click',()=>setSoundEnabled(!soundOn));
 
