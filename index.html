@@ -334,7 +334,7 @@ button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-t
     <p id="authMessage" class="message" role="status" aria-live="polite"></p>
     <p class="small">Account note: username-only sign-in uses a private internal sign-in address. Supabase email confirmation must be disabled for username-only registration to finish without an email inbox.</p>
   </section>
-  <section class="panel hidden" id="welcomeScreen"><div class="center"><h2>PLAYER IDENTIFIED</h2><p class="subtle">Welcome back to the nightmare.</p><h3 id="welcomeName"></h3><p id="welcomeMeta" class="small"></p><button id="continueButton" data-action="continue" type="button">CONTINUE</button><button id="logoutButton" class="hidden" data-action="logout" type="button">LOG OUT</button></div></section>
+  <section class="panel hidden" id="welcomeScreen"><div class="center"><h2>PLAYER IDENTIFIED</h2><p class="subtle">Welcome back to the nightmare.</p><h3 id="welcomeName"></h3><p id="welcomeMeta" class="small"></p><button id="continueButton" type="button">CONTINUE</button><button id="logoutButton" class="hidden" type="button">LOG OUT</button></div></section>
   <section class="panel hidden" id="mainMenu">
     <div class="topline"><span>FNAF: NIGHTMARE</span><span id="menuPlayer">PLAYER</span><button type="button" class="audio-chip" id="menuSoundToggle" aria-pressed="true">AUDIO: ON</button></div>
     <div class="menu-grid"><div class="hero-art" aria-label="A damaged mechanical animatronic staring from the darkness"><div class="hero-grain"></div><div class="hero-ears"><i></i><i></i></div><div class="hero-head"><div class="hero-brow"></div><div class="hero-eyes"><i></i><i></i></div><div class="hero-muzzle"><i></i><i></i><b></b></div><div class="hero-jaw"><i></i><i></i><i></i><i></i><i></i></div><div class="hero-bolts"><i></i><i></i><i></i><i></i></div></div><div class="hero-caption">UNKNOWN UNIT · ACTIVE</div></div><div class="menu-actions"><h2>MAIN MENU</h2><button data-action="open-nights">START NIGHT</button><button data-action="open-extras">EXTRAS</button><button data-action="open-dex">FNAFDEX</button><button data-action="open-achievements">ACHIEVEMENTS</button><button data-action="open-leaderboards">LEADERBOARDS</button><button data-action="open-settings">SETTINGS</button><p class="small">The halls are quiet. That does not mean you are alone.</p></div></div>
@@ -522,6 +522,43 @@ button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-t
    console.error('FNAF account authentication failed:',error);
    message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
   }finally{submit.disabled=false;}
+ });
+
+ // Reuse the same Supabase client that performed login for a clean sign-out.
+ window.__fnafSignOut=async()=>{
+  const sb=await client();
+  const {error}=await sb.auth.signOut();
+  if(error)throw error;
+ };
+ const continueButton=document.getElementById('continueButton');
+ if(continueButton)continueButton.addEventListener('click',event=>{
+  event.preventDefault();
+  if(window.__fnafContinueHandlerReady){
+   window.dispatchEvent(new Event('fnaf-continue-request'));
+   return;
+  }
+  document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));
+  const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');
+ });
+ const logoutButton=document.getElementById('logoutButton');
+ if(logoutButton)logoutButton.addEventListener('click',async event=>{
+  event.preventDefault();
+  if(window.__fnafLogoutHandlerReady){
+   window.dispatchEvent(new Event('fnaf-logout-request'));
+   return;
+  }
+  const message=document.getElementById('authMessage');
+  logoutButton.disabled=true;logoutButton.textContent='LOGGING OUT…';
+  try{
+   await window.__fnafSignOut();
+   window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
+   document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='authScreen'));
+  }catch(error){
+   if(message)message.textContent='Could not sign out. Check your connection and try again.';
+   console.error('FNAF fallback sign-out failed:',error);
+  }finally{
+   logoutButton.disabled=false;logoutButton.textContent='LOG OUT';
+  }
  });
 })();
 // Keep guest access responsive even if the account SDK or game startup is delayed.
@@ -718,9 +755,21 @@ if(window.__fnafAuthenticatedUser){
 
 function getPersistentGuestId(){try{let id=localStorage.getItem(GUEST_ID_KEY);if(!id){id='guest-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);localStorage.setItem(GUEST_ID_KEY,id);}return id;}catch{return 'guest-local';}}
 function startGuestSession(){if(window.__fnafGuestSessionStarted)return;window.__fnafGuestSessionStarted=true;window.__fnafGuestRequested=true;playerLoadPromise=null;stopAllTimers();player={id:getPersistentGuestId(),name:'Guest',guest:true,isOwner:false};playerPlaytimeReady=false;profile=loadProfile();activatePlayerPlaytime();saveProfile();updateLocalLeaderboard();$('menuPlayer').textContent='GUEST';$('logoutButton').classList.add('hidden');show('mainMenu');}window.addEventListener('fnaf-guest-request',startGuestSession);if(window.__fnafGuestRequested)startGuestSession();
-$('continueButton').addEventListener('click',()=>show('mainMenu'));
-$('logoutButton').addEventListener('click',logout);
-async function logout(){stopAllTimers();updatePlaytimeCounter();if(playerPlaytimeReady)saveProfile();playerPlaytimeReady=false;if(supabase&&!player.guest){try{await supabase.auth.signOut();}catch(error){console.warn('Sign-out request failed:',error);}}player={id:'guest',name:'Guest',guest:true};profile=defaultProfile();show('authScreen');}
+async function logout(){
+ stopAllTimers();updatePlaytimeCounter();if(playerPlaytimeReady)saveProfile();playerPlaytimeReady=false;
+ if(!player.guest&&typeof window.__fnafSignOut==='function'){
+  try{await window.__fnafSignOut();}
+  catch(error){console.warn('Sign-out request failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Could not sign out. Check your connection and try again.';return;}
+ }else if(supabase&&!player.guest){
+  try{await supabase.auth.signOut();}
+  catch(error){console.warn('Sign-out request failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Could not sign out. Check your connection and try again.';return;}
+ }
+ playerLoadPromise=null;window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
+ player={id:'guest',name:'Guest',guest:true};profile=defaultProfile();show('authScreen');
+}
+window.addEventListener('fnaf-logout-request',()=>{logout().catch(error=>console.error('Logout failed:',error));});
+window.addEventListener('fnaf-continue-request',()=>show('mainMenu'));
+window.__fnafLogoutHandlerReady=true;window.__fnafContinueHandlerReady=true;
 window.addEventListener('pagehide',()=>{updatePlaytimeCounter();if(playerPlaytimeReady)saveProfile();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){updatePlaytimeCounter(true);if(playerPlaytimeReady)saveProfile();}else playtimeLastAt=Date.now();});
 
