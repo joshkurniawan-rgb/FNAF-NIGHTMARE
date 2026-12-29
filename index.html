@@ -314,6 +314,9 @@ button:hover:not(:disabled),button:focus-visible{background:linear-gradient(180d
 @media(max-width:620px){#mainMenu .topline{gap:7px;flex-wrap:wrap}#mainMenu .audio-chip{margin-left:auto;padding:5px 7px;font-size:9px}#mainMenu .hero-art{min-height:clamp(230px,45vh,330px)}}
 @media(prefers-reduced-motion:reduce){body,.brand h1,#mainMenu .hero-art,#mainMenu .hero-head,#mainMenu .hero-eyes,#mainMenu .hero-jaw,#mainMenu .hero-caption,#mainMenu .menu-actions button:after,#gameRoot:after{animation:none!important}}
 
+
+/* Prevent iPad/iPhone double-tap zoom on controls while preserving pinch zoom. */
+button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
