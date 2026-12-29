@@ -126,4 +126,6 @@ revoke all on function public.submit_fnaf_score(text, integer, integer, bigint) 
 revoke all on function public.submit_fnaf_score(text, integer, integer, bigint) from anon;
 grant execute on function public.submit_fnaf_score(text, integer, integer, bigint) to authenticated;
 
+notify pgrst, 'reload schema';
+
 commit;
