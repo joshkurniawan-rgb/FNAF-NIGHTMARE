@@ -889,6 +889,11 @@ function authAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-
 
 /* Auth mode switching is wired by the standalone script above. */
 function setPlayer(user,name){
+ // A real authenticated user must always take precedence over stale guest-mode flags.
+ if(user?.id&&user.id!=='guest'&&!String(user.id).startsWith('guest-')){
+  window.__fnafGuestRequested=false;
+  window.__fnafGuestSessionStarted=false;
+ }
  if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return Promise.resolve();
  if(playerLoadPromise)return playerLoadPromise;
  playerLoadPromise=Promise.resolve().then(async()=>{
@@ -896,6 +901,7 @@ function setPlayer(user,name){
   playerCloudSaveReady=false;
   playerCloudSaveReady=false;
   player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
+  if($('menuPlayer'))$('menuPlayer').textContent='PLAYER: '+player.name;
   playerPlaytimeReady=false;
   const uid=player.id;
   profile=loadProfile();
@@ -940,6 +946,10 @@ function setPlayer(user,name){
  return playerLoadPromise;
 }
 function forceLocalPlayer(user,name){
+ if(user?.id&&user.id!=='guest'&&!String(user.id).startsWith('guest-')){
+  window.__fnafGuestRequested=false;
+  window.__fnafGuestSessionStarted=false;
+ }
  if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;
  try{
   player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
@@ -993,6 +1003,7 @@ async function logout(){
   catch(error){console.warn('Sign-out request failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Could not sign out. Check your connection and try again.';return;}
  }
  playerLoadPromise=null;window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
+ window.__fnafGuestRequested=false;window.__fnafGuestSessionStarted=false;
  player={id:'guest',name:'Guest',guest:true};profile=defaultProfile();show('authScreen');
 }
 window.__fnafLogoutNow=logout;
