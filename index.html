@@ -495,7 +495,16 @@ button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-t
    message.textContent='Login successful. Loading your player profile…';
    window.__fnafAuthenticatedUser=result.data.user;
    window.__fnafAuthenticatedSession=result.data.session;
-   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,session:result.data.session,name}}));
+   const authDetail={user:result.data.user,session:result.data.session,name};
+   // Retry the handoff briefly in case the game module is still loading.
+   let handoffAttempts=0;
+   const sendAuthHandoff=()=>{
+    if(document.getElementById('authScreen')?.classList.contains('hidden'))return;
+    window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:authDetail}));
+    handoffAttempts++;
+    if(handoffAttempts<12)setTimeout(sendAuthHandoff,500);
+   };
+   sendAuthHandoff();
   }catch(error){
    console.error('FNAF account authentication failed:',error);
    message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
