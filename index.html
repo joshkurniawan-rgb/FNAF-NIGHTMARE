@@ -530,36 +530,44 @@ button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-t
   const {error}=await sb.auth.signOut();
   if(error)throw error;
  };
- const continueButton=document.getElementById('continueButton');
- if(continueButton)continueButton.addEventListener('click',event=>{
-  event.preventDefault();
-  if(window.__fnafContinueHandlerReady){
-   window.dispatchEvent(new Event('fnaf-continue-request'));
-   return;
-  }
-  document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));
+ // Handle the welcome-screen controls in capture phase so the game-wide
+ // button router cannot swallow or duplicate their clicks.
+ const showPanelWithoutGameModule=id=>{
+  document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!==id));
   const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');
- });
- const logoutButton=document.getElementById('logoutButton');
- if(logoutButton)logoutButton.addEventListener('click',async event=>{
+ };
+ document.addEventListener('click',async event=>{
+  const target=event.target;
+  const continueButton=target&&target.closest?target.closest('#continueButton'):null;
+  const logoutButton=target&&target.closest?target.closest('#logoutButton'):null;
+  if(!continueButton&&!logoutButton)return;
   event.preventDefault();
-  if(window.__fnafLogoutHandlerReady){
-   window.dispatchEvent(new Event('fnaf-logout-request'));
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  if(continueButton){
+   if(typeof window.__fnafContinueNow==='function')window.__fnafContinueNow();
+   else showPanelWithoutGameModule('mainMenu');
    return;
   }
+  if(logoutButton.disabled)return;
   const message=document.getElementById('authMessage');
   logoutButton.disabled=true;logoutButton.textContent='LOGGING OUT…';
   try{
-   await window.__fnafSignOut();
-   window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
-   document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='authScreen'));
+   if(typeof window.__fnafLogoutNow==='function'){
+    await window.__fnafLogoutNow();
+   }else{
+    if(typeof window.__fnafSignOut!=='function')throw new Error('Sign-out is not ready. Please refresh and try again.');
+    await window.__fnafSignOut();
+    window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
+    showPanelWithoutGameModule('authScreen');
+   }
   }catch(error){
    if(message)message.textContent='Could not sign out. Check your connection and try again.';
-   console.error('FNAF fallback sign-out failed:',error);
+   console.error('FNAF welcome-screen sign-out failed:',error);
   }finally{
    logoutButton.disabled=false;logoutButton.textContent='LOG OUT';
   }
- });
+ },true);
 })();
 // Keep guest access responsive even if the account SDK or game startup is delayed.
 (()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{window.__fnafGuestRequested=true;guest.disabled=true;guest.textContent='STARTING GUEST…';document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));const menuPlayer=document.getElementById('menuPlayer');if(menuPlayer)menuPlayer.textContent='GUEST';const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
@@ -661,6 +669,7 @@ function handleFnafActionButton(b){const a=b.dataset.action;switch(a){case'conti
 let lastFnafPointerButton=null,lastFnafPointerAt=0;
 function routeFnafButtonEvent(e){
  const b=e.target?.closest?.('button');if(!b||b.disabled)return;
+ if(b.id==='continueButton'||b.id==='logoutButton')return;
  if(e.type==='pointerup'){
   if(e.button!==0)return;
   lastFnafPointerButton=b;lastFnafPointerAt=Date.now();
@@ -767,6 +776,8 @@ async function logout(){
  playerLoadPromise=null;window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;window.__fnafAuthenticatedName=null;
  player={id:'guest',name:'Guest',guest:true};profile=defaultProfile();show('authScreen');
 }
+window.__fnafLogoutNow=logout;
+window.__fnafContinueNow=()=>show('mainMenu');
 window.addEventListener('fnaf-logout-request',()=>{logout().catch(error=>console.error('Logout failed:',error));});
 window.addEventListener('fnaf-continue-request',()=>show('mainMenu'));
 window.__fnafLogoutHandlerReady=true;window.__fnafContinueHandlerReady=true;
