@@ -636,7 +636,7 @@ document.addEventListener('click',e=>{const control=e.target.closest('button');i
 function soundLose(){stopAmbience();[130,98,73,48].forEach((v,i)=>setTimeout(()=>tone(v,.38,'sawtooth',.09),i*190));}
 const $=id=>document.getElementById(id);const screens=['authScreen','welcomeScreen','mainMenu','nightSelect','extrasScreen','achievementsScreen','dexScreen','leaderboardScreen','settingsScreen','plushtrapScreen','bossRushScreen','deeDeeScreen','builderScreen','customScreen','endScreen'];
 const PROFILE_KEY='fnafNightmareProfilesV3',LOCAL_BOARD_KEY='fnafNightmareLocalBoardV3',GUEST_ID_KEY='fnafNightmareGuestIdV1',PENDING_PLAYTIME_KEY='fnafNightmarePendingPlaytimeV1';
-let player={id:'guest',name:'Guest',guest:true};let playerPlaytimeReady=false;let playtimeLastAt=Date.now();let playtimeLastSaveAt=Date.now();let playtimeTimer=null;let authMode='signup';let lastCloudBackupAt=0;let soundOn=true;let screen='authScreen';let game=null;let gameTimer=null;let spotTimer=null;let extraTimer=null;let currentBoard='wins';let customAI={endo01:0,endo02:0,toyFoxy:0,ballora:0,springtrap:0,ennard:0,nightmare:0,xor:0,golden:0,paperpals:0};let extras={plush:null,boss:null};let builderMode='ai';let generatedAnimatronicDraft=null;let aiBuilderBusy=false;
+let player={id:'guest',name:'Guest',guest:true};let playerCloudSaveReady=false;let playerPlaytimeReady=false;let playtimeLastAt=Date.now();let playtimeLastSaveAt=Date.now();let playtimeTimer=null;let authMode='signup';let lastCloudBackupAt=0;let soundOn=true;let screen='authScreen';let game=null;let gameTimer=null;let spotTimer=null;let extraTimer=null;let currentBoard='wins';let customAI={endo01:0,endo02:0,toyFoxy:0,ballora:0,springtrap:0,ennard:0,nightmare:0,xor:0,golden:0,paperpals:0};let extras={plush:null,boss:null};let builderMode='ai';let generatedAnimatronicDraft=null;let aiBuilderBusy=false;
 const ACHIEVEMENTS=[
 {id:'welcome',name:'WELCOME',desc:'Play FNAF: NIGHTMARE for the first time.'},{id:'insomnia',name:'INSOMNIA',desc:'Complete Night 3.'},{id:'nightmare_conquered',name:'NIGHTMARE CONQUERED',desc:'Complete Night 6.'},{id:'changed_fate',name:'CHANGED FATE',desc:'Beat Bonus Night.'},{id:'its_not_me',name:'IT’S NOT ME',desc:'Encounter Nightmare Golden Freddy during a main night.'},{id:'completed_fnafdex',name:'COMPLETED FNAFDEX',desc:'Discover every entry in the FNAFdex.'},{id:'fun_seeker',name:'FUN SEEKER',desc:'Beat every minigame.'},{id:'epic_adventure',name:'THE EPIC ADVENTURE',desc:'Defeat Tree Ent in Plushtrap’s Adventure.'},{id:'animation_man',name:'YOU BEAT THE ANIMATION MAN! HAHAHAHA! NO LAUGHS? :(',desc:'Defeat Animdude in Boss Rush.'},{id:'playtime',name:'PLAYTIME',desc:'Complete Nightmare Dee Dee’s Night.'},{id:'nightmare_champ',name:'FNAF:NIGHTMARE CHAMP',desc:'Beat Custom Night with every standard animatronic set to AI 20.'},{id:'all_achievements',name:'50/40 UCN PLAYER',desc:'Unlock every other achievement.'},{id:'toilet',name:'BUT THERE IS NO TOILET?',desc:'Discover the rare flush sound during Night 6.'},{id:'sanity_keeper',name:'SANITY KEEPER',desc:'Keep your sanity between 71% and 100% for the entire game.'},{id:'certified_builder',name:'CERTIFIED BUILDER',desc:'Create your first animatronic in Animatronic Builder.'},{id:'paper_boom',name:'PAPER BOOM',desc:'Survive the rare combined attack of the Paperpals.'}];
 const DEX=[
@@ -658,7 +658,7 @@ function defaultProfile(){return{unlocked:['welcome'],dex:[],stats:{wins:0,night
 function getProfileKey(){return'fnafNightmareProfile:'+player.id;}
 function mergeProfile(base,remote){if(!remote||typeof remote!=='object')return base;const merged={...base,...remote};merged.stats={wins:Math.max(Number(base.stats?.wins)||0,Number(remote.stats?.wins)||0),nights_completed:Math.max(Number(base.stats?.nights_completed)||0,Number(remote.stats?.nights_completed)||0),total_playtime:Math.max(Number(base.stats?.total_playtime)||0,Number(remote.stats?.total_playtime)||0)};for(const k of ['unlocked','dex','completedMinigames'])merged[k]=[...new Set([...(Array.isArray(base[k])?base[k]:[]),...(Array.isArray(remote[k])?remote[k]:[])])];merged.maxNight=Math.max(Number(base.maxNight)||1,Number(remote.maxNight)||1);merged.builder=[...(Array.isArray(base.builder)?base.builder:[]),...(Array.isArray(remote.builder)?remote.builder:[]).filter(x=>!(base.builder||[]).some(y=>y.name===x.name))];return merged;}function loadProfile(){try{const p=mergeProfile(defaultProfile(),JSON.parse(localStorage.getItem(getProfileKey())||'{}'));if(p.maxNight>=7)p.night6Victory=true;p.bonusBoxCount=Math.max(0,Math.min(50,Number(p.bonusBoxCount)||0));p.bonusUnlocked=!!p.bonusUnlocked||p.bonusBoxCount>=50;return p;}catch{return defaultProfile();}}
 let profile=defaultProfile();
-function saveProfile(){try{localStorage.setItem(getProfileKey(),JSON.stringify(profile));localStorage.setItem(getProfileKey()+':savedAt',String(Date.now()));}catch(e){console.warn('Local save failed',e);}updateLocalLeaderboard();syncLeaderboard(false).catch(e=>console.warn('Cloud autosave failed',e));renderStats();}
+function saveProfile(){try{localStorage.setItem(getProfileKey(),JSON.stringify(profile));localStorage.setItem(getProfileKey()+':savedAt',String(Date.now()));}catch(e){console.warn('Local save failed',e);}updateLocalLeaderboard();if(player.guest||playerCloudSaveReady)syncLeaderboard(false).catch(e=>console.warn('Cloud autosave failed',e));else console.warn('Cloud save is paused until the existing account save has loaded successfully.');renderStats();}
 function readPendingPlaytime(){try{const n=Number(localStorage.getItem(PENDING_PLAYTIME_KEY)||0);return Number.isFinite(n)?Math.min(315360000,Math.max(0,n)):0;}catch{return 0;}}
 function writePendingPlaytime(seconds){try{localStorage.setItem(PENDING_PLAYTIME_KEY,String(Math.min(315360000,Math.max(0,Number(seconds)||0))));}catch(e){console.warn('Could not persist pending playtime:',e);}}
 function activatePlayerPlaytime(){if(playerPlaytimeReady)return;const pending=readPendingPlaytime();profile.stats=profile.stats||{wins:0,nights_completed:0,total_playtime:0};profile.stats.total_playtime=Math.max(0,Number(profile.stats.total_playtime)||0)+pending;try{localStorage.removeItem(PENDING_PLAYTIME_KEY);}catch(e){}playerPlaytimeReady=true;playtimeLastAt=Date.now();playtimeLastSaveAt=playtimeLastAt;renderStats();}
@@ -699,6 +699,8 @@ function setPlayer(user,name){
  if(playerLoadPromise)return playerLoadPromise;
  playerLoadPromise=Promise.resolve().then(async()=>{
   if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;
+  playerCloudSaveReady=false;
+  playerCloudSaveReady=false;
   player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};
   playerPlaytimeReady=false;
   const uid=player.id;
@@ -713,17 +715,21 @@ function setPlayer(user,name){
   $('logoutButton').classList.remove('hidden');
   show('welcomeScreen');
   const authStatus=$('authMessage');if(authStatus)authStatus.textContent='';
+  let cloudProfileLoaded=false;
   if(supabase){
    try{
     const {data,error}=await withTimeout(supabase.from('fnaf_player_saves').select('save_data').eq('user_id',uid).maybeSingle(),3000,'Cloud profile lookup');
     if(error)throw error;
     if(data?.save_data&&player.id===uid&&!player.guest)profile=mergeProfile(profile,data.save_data);
-   }catch(error){console.warn('Cloud save unavailable; continuing with local/account backup.',error);}
+    cloudProfileLoaded=true;
+   }catch(error){console.warn('Cloud save unavailable; preserving the existing remote save until it can be loaded.',error);}
   }
   if(player.id===uid&&!player.guest){
+   playerCloudSaveReady=cloudProfileLoaded;
    activatePlayerPlaytime();
    saveProfile();
-   syncLeaderboard(true).catch(e=>console.warn('Cloud sync deferred:',e));
+   if(playerCloudSaveReady)syncLeaderboard(true).catch(e=>console.warn('Cloud sync deferred:',e));
+   else {const meta=$('welcomeMeta');if(meta)meta.textContent='Your local progress is available. Cloud saving is paused until your existing save can be safely loaded.';}
   }
  }).finally(()=>{playerLoadPromise=null;});
  return playerLoadPromise;
@@ -761,6 +767,7 @@ if(window.__fnafAuthenticatedUser){
 function getPersistentGuestId(){try{let id=localStorage.getItem(GUEST_ID_KEY);if(!id){id='guest-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);localStorage.setItem(GUEST_ID_KEY,id);}return id;}catch{return 'guest-local';}}
 function startGuestSession(){if(window.__fnafGuestSessionStarted)return;window.__fnafGuestSessionStarted=true;window.__fnafGuestRequested=true;playerLoadPromise=null;stopAllTimers();player={id:getPersistentGuestId(),name:'Guest',guest:true,isOwner:false};playerPlaytimeReady=false;profile=loadProfile();activatePlayerPlaytime();saveProfile();updateLocalLeaderboard();$('menuPlayer').textContent='GUEST';$('logoutButton').classList.add('hidden');show('mainMenu');}window.addEventListener('fnaf-guest-request',startGuestSession);if(window.__fnafGuestRequested)startGuestSession();
 async function logout(){
+ playerCloudSaveReady=false;
  stopAllTimers();updatePlaytimeCounter();if(playerPlaytimeReady)saveProfile();playerPlaytimeReady=false;
  if(!player.guest&&typeof window.__fnafSignOut==='function'){
   try{await window.__fnafSignOut();}
@@ -800,7 +807,7 @@ function readLocalLeaderboard(){
 }
 async function syncLeaderboard(force=false){
  updateLocalLeaderboard();
- if(player.guest||!supabase)return{skipped:true};
+ if(player.guest||!supabase||!playerCloudSaveReady)return{skipped:true};
  const updated_at=new Date().toISOString();
  let saveError=null,scoreError=null,backupError=null;
  try{
