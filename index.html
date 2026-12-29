@@ -267,6 +267,53 @@
 @keyframes jsLunge{0%{transform:scale(.18) translateY(30vh);filter:brightness(.2)}35%{transform:scale(1.22) translateY(0);filter:brightness(1.8)}65%{transform:scale(1.08);filter:brightness(.8)}100%{transform:scale(1.12);filter:brightness(1.1)}}@keyframes jsFlash{0%,100%{background:#050207}50%{background:#3b0714}}@keyframes jsPulse{from{transform:scale(.94);opacity:.55}to{transform:scale(1.08);opacity:1}}
 @media(max-width:620px){#mainMenu .menu-grid{grid-template-columns:1fr}.hero-art{min-height:270px}.hero-ears{width:48%;height:34%}.hero-head{width:50%;height:58%}}
 @media(prefers-reduced-motion:reduce){.hero-grain,.hero-eyes i,.jumpscare-overlay,.jumpscare-vignette,.jumpscare-machine{animation:none!important}}
+
+/* NIGHTMARE ATMOSPHERE PASS */
+html,body{background:#030207}
+body{background:radial-gradient(ellipse at 50% -25%,#24101c 0,#09050c 48%,#020104 100%);animation:roomPulse 9s ease-in-out infinite}
+.brand h1{color:#eadde1;text-shadow:0 0 7px #d22c52,0 0 25px #6e122b;animation:brandGlitch 7s steps(1,end) infinite}
+.brand p{color:#ad7988}
+.panel{background:linear-gradient(145deg,#120b13f5,#060409fa);border-color:#633043;box-shadow:0 0 34px #000,inset 0 0 35px #000}
+button{background:linear-gradient(180deg,#371522,#120912);border-color:#79394c;box-shadow:inset 0 0 12px #0008,0 3px 0 #050207}
+button:hover:not(:disabled),button:focus-visible{background:linear-gradient(180deg,#652238,#250d19);border-color:#ff9db0;box-shadow:0 0 20px #c52e5366, inset 0 0 12px #000;transform:translateY(-2px)}
+#mainMenu{background:radial-gradient(ellipse at 50% 46%,#260b18 0,#100710 43%,#030207 100%);border-color:#a13b55;box-shadow:0 0 55px #8b183b55,inset 0 0 65px #000}
+#mainMenu .hero-art{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#521a2b 0,#1b0b16 40%,#030207 78%);border-color:#a13d58;box-shadow:inset 0 0 100px #000,0 0 30px #b5224a44;animation:heroRoomPulse 5.5s ease-in-out infinite}
+#mainMenu .hero-art:after{content:"";position:absolute;z-index:5;inset:0;pointer-events:none;background:linear-gradient(90deg,#0008,transparent 18%,transparent 82%,#0008),repeating-linear-gradient(0deg,transparent 0 3px,#fff1 4px 5px);opacity:.34;mix-blend-mode:screen}
+#mainMenu .hero-head{animation:machineLean 5.2s ease-in-out infinite;transform-origin:50% 70%;box-shadow:inset 13px 0 22px #fff2,inset -20px -18px 32px #000,0 0 0 2px #ae8b96,0 18px 32px #000}
+#mainMenu .hero-eyes{animation:eyesWatch 8s steps(1,end) infinite}
+#mainMenu .hero-eyes i{background:radial-gradient(ellipse,#fff 0 7%,#ffb5bd 14%,#ff244e 38%,#17020a 76%);box-shadow:0 0 14px 5px #ff304f,0 0 44px 17px #c31943;animation:eyeFlicker .9s steps(2,end) infinite}
+#mainMenu .hero-jaw{animation:jawTick 6.7s steps(1,end) infinite;transform-origin:50% 0}
+#mainMenu .hero-caption{font-weight:900;color:#ffb0c0;text-shadow:0 0 12px #ff234e;animation:captionBlink 3.8s steps(1,end) infinite}
+#mainMenu .menu-actions button{position:relative;overflow:hidden;background:linear-gradient(90deg,#2e0c19,#09060d);border-color:#8b344b;border-left-color:#df4567}
+#mainMenu .menu-actions button:after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:24%;background:linear-gradient(90deg,transparent,#ffb1c033,transparent);transform:skewX(-20deg);animation:buttonScan 7s linear infinite;pointer-events:none}
+#mainMenu .menu-actions button:nth-of-type(2n){border-left-color:#7c5265}
+#mainMenu .audio-chip{flex:0 0 auto;width:auto;min-height:30px;padding:6px 9px;font:900 10px monospace;letter-spacing:.1em;color:#ffb5c3;background:#210b15;border-color:#9d3d58;box-shadow:0 0 10px #b5224a33}
+#mainMenu .audio-chip[aria-pressed="false"]{color:#a59aa0;border-color:#554650;box-shadow:none}
+#gameRoot .game-scene:not(.visor-green){filter:brightness(.78) contrast(1.2) saturate(.74)}
+#gameRoot .game-scene:before{background:linear-gradient(180deg,#020104d9 0%,#08030b30 18%,#08030b0a 66%,#020104e8 100%),linear-gradient(90deg,#0201048c,transparent 18%,transparent 82%,#0201048c)}
+#gameRoot:after{content:"";position:absolute;z-index:4;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 22%,#0501072b 57%,#000c 100%),linear-gradient(90deg,#a50c2b0c,transparent 28%,transparent 72%,#a50c2b0c);box-shadow:inset 0 0 100px 24px #000;animation:gameVignette 8s ease-in-out infinite}
+#gameRoot .hud-box{background:#050208d9;border-color:#85354e;box-shadow:0 0 14px #000}
+#gameRoot .sanity-box .bar{box-shadow:0 0 12px #b21f4b55}
+#gameRoot .room-tag{background:#050208e8;border-color:#a3455d;color:#f3dce2;text-shadow:0 0 9px #ce3158}
+#gameRoot .game-controls{background:linear-gradient(180deg,#050208d9,#030106f2);border-color:#8a344d;box-shadow:0 4px 25px #000,0 0 18px #8d183c22}
+#gameRoot .nav-grid button,#gameRoot .action-grid button{background:linear-gradient(180deg,#260d19ed,#08050bed);border-color:#91405a;color:#f2dce3;text-shadow:0 0 8px #b83255;box-shadow:inset 0 0 13px #000,0 2px 0 #000}
+#gameRoot .enemy-figure{filter:drop-shadow(0 0 23px #ee1e4b88) drop-shadow(0 0 4px #fff2)}
+#gameRoot .enemy-figure .silhouette:before{filter:drop-shadow(0 0 10px #ff234f)}
+#gameRoot .room-static{opacity:.28;mix-blend-mode:screen}
+#gameRoot .flash-active{filter:brightness(2.2) contrast(1.18)!important}
+#gameRoot .threat-banner{border-color:#ff5275;background:#090208ed;color:#ffe5eb;box-shadow:0 0 35px #cf214c66;text-shadow:0 0 8px #f34c70}
+@keyframes roomPulse{0%,100%{filter:brightness(1)}47%{filter:brightness(.92)}49%{filter:brightness(.75)}52%{filter:brightness(1.04)}}
+@keyframes brandGlitch{0%,95%,97%,100%{transform:translateX(0)}96%{transform:translateX(2px);text-shadow:-2px 0 #ff315d,2px 0 #8d8bff}}
+@keyframes heroRoomPulse{0%,100%{filter:brightness(.9)}45%{filter:brightness(1.08)}47%{filter:brightness(.63)}50%{filter:brightness(1.13)}}
+@keyframes machineLean{0%,100%{transform:translateX(-50%) rotate(0) scale(1)}44%{transform:translateX(-50%) rotate(-1.1deg) scale(1.015)}47%{transform:translateX(-50%) rotate(1.8deg) scale(1.02)}52%{transform:translateX(-50%) rotate(0) scale(1)}}
+@keyframes eyesWatch{0%,42%,100%{filter:none}43%,45%{filter:brightness(2.2)}46%{opacity:.18}47%{opacity:1}}
+@keyframes jawTick{0%,91%,95%,100%{transform:translateY(0)}92%{transform:translateY(7px) scaleY(1.22)}93%{transform:translateY(3px)}94%{transform:translateY(9px) scaleY(1.16)}}
+@keyframes captionBlink{0%,80%,83%,100%{opacity:1}81%,82%{opacity:.18}}
+@keyframes buttonScan{0%{left:-45%}100%{left:130%}}
+@keyframes gameVignette{0%,100%{opacity:.75}50%{opacity:1}}
+@media(max-width:620px){#mainMenu .topline{gap:7px;flex-wrap:wrap}#mainMenu .audio-chip{margin-left:auto;padding:5px 7px;font-size:9px}#mainMenu .hero-art{min-height:clamp(230px,45vh,330px)}}
+@media(prefers-reduced-motion:reduce){body,.brand h1,#mainMenu .hero-art,#mainMenu .hero-head,#mainMenu .hero-eyes,#mainMenu .hero-jaw,#mainMenu .hero-caption,#mainMenu .menu-actions button:after,#gameRoot:after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -286,7 +333,7 @@
   </section>
   <section class="panel hidden" id="welcomeScreen"><div class="center"><h2>PLAYER IDENTIFIED</h2><p class="subtle">Welcome back to the nightmare.</p><h3 id="welcomeName"></h3><p id="welcomeMeta" class="small"></p><button id="continueButton">CONTINUE</button><button id="logoutButton" class="hidden">LOG OUT</button></div></section>
   <section class="panel hidden" id="mainMenu">
-    <div class="topline"><span>FNAF: NIGHTMARE</span><span id="menuPlayer">PLAYER</span></div>
+    <div class="topline"><span>FNAF: NIGHTMARE</span><span id="menuPlayer">PLAYER</span><button type="button" class="audio-chip" id="menuSoundToggle" aria-pressed="true">AUDIO: ON</button></div>
     <div class="menu-grid"><div class="hero-art" aria-label="A damaged mechanical animatronic staring from the darkness"><div class="hero-grain"></div><div class="hero-ears"><i></i><i></i></div><div class="hero-head"><div class="hero-brow"></div><div class="hero-eyes"><i></i><i></i></div><div class="hero-muzzle"><i></i><i></i><b></b></div><div class="hero-jaw"><i></i><i></i><i></i><i></i><i></i></div><div class="hero-bolts"><i></i><i></i><i></i><i></i></div></div><div class="hero-caption">UNKNOWN UNIT · ACTIVE</div></div><div class="menu-actions"><h2>MAIN MENU</h2><button data-action="open-nights">START NIGHT</button><button data-action="open-extras">EXTRAS</button><button data-action="open-dex">FNAFDEX</button><button data-action="open-achievements">ACHIEVEMENTS</button><button data-action="open-leaderboards">LEADERBOARDS</button><button data-action="open-settings">SETTINGS</button><p class="small">The halls are quiet. That does not mean you are alone.</p></div></div>
     <div class="stats-row"><div class="stat"><b id="menuWins">0</b><span>WINS (NIGHT 6)</span></div><div class="stat"><b id="menuNights">0</b><span>NIGHTS COMPLETED</span></div><div class="stat"><b id="menuTime">0h 0m</b><span>TOTAL PLAYTIME</span></div></div>
   </section>
@@ -545,7 +592,7 @@ function readPendingPlaytime(){try{const n=Number(localStorage.getItem(PENDING_P
 function writePendingPlaytime(seconds){try{localStorage.setItem(PENDING_PLAYTIME_KEY,String(Math.min(315360000,Math.max(0,Number(seconds)||0))));}catch(e){console.warn('Could not persist pending playtime:',e);}}
 function activatePlayerPlaytime(){if(playerPlaytimeReady)return;const pending=readPendingPlaytime();profile.stats=profile.stats||{wins:0,nights_completed:0,total_playtime:0};profile.stats.total_playtime=Math.max(0,Number(profile.stats.total_playtime)||0)+pending;try{localStorage.removeItem(PENDING_PLAYTIME_KEY);}catch(e){}playerPlaytimeReady=true;playtimeLastAt=Date.now();playtimeLastSaveAt=playtimeLastAt;renderStats();}
 function updatePlaytimeCounter(forceHidden=false){const now=Date.now(),elapsed=Math.max(0,Math.min(5,(now-playtimeLastAt)/1000));playtimeLastAt=now;if((document.visibilityState==='hidden'&&!forceHidden)||elapsed<=0)return;if(playerPlaytimeReady){profile.stats=profile.stats||{wins:0,nights_completed:0,total_playtime:0};profile.stats.total_playtime=(Number(profile.stats.total_playtime)||0)+elapsed;renderStats();if(now-playtimeLastSaveAt>=30000){playtimeLastSaveAt=now;saveProfile();}}else writePendingPlaytime(readPendingPlaytime()+elapsed);}
-function show(id){stopAllTimers();screen=id;screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('gameRoot').classList.add('hidden');$('noteModal').classList.add('hidden');$('pauseModal').classList.add('hidden');$('goldenModal').classList.add('hidden');if(id==='mainMenu')renderStats();if(id==='nightSelect')renderNightSelect();if(id==='achievementsScreen')renderAchievements();if(id==='dexScreen')renderDex();if(id==='settingsScreen')renderSettings();if(id==='leaderboardScreen'){loadLeaderboards(true);leaderboardRefreshTimer=window.setInterval(()=>loadLeaderboards(false),30000);}}
+function show(id){stopAllTimers();stopAmbience();stopMenuSoundscape();screen=id;screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('gameRoot').classList.add('hidden');$('noteModal').classList.add('hidden');$('pauseModal').classList.add('hidden');$('goldenModal').classList.add('hidden');if(id==='mainMenu'){renderStats();if(soundOn&&audioCtx?.state==='running')startMenuSoundscape();}if(id==='nightSelect')renderNightSelect();if(id==='achievementsScreen')renderAchievements();if(id==='dexScreen')renderDex();if(id==='settingsScreen')renderSettings();if(id==='leaderboardScreen'){loadLeaderboards(true);leaderboardRefreshTimer=window.setInterval(()=>loadLeaderboards(false),30000);}}
 function stopAllTimers(){if(gameTimer){clearInterval(gameTimer);gameTimer=null;}if(extraTimer){clearInterval(extraTimer);extraTimer=null;}if(leaderboardRefreshTimer){clearInterval(leaderboardRefreshTimer);leaderboardRefreshTimer=null;}}
 function toast(message){const old=document.querySelector('.toast');if(old)old.remove();const el=document.createElement('div');el.className='toast';el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),3000);}
 function unlock(id){if(!ACHIEVEMENTS.some(a=>a.id===id)||profile.unlocked.includes(id))return;profile.unlocked.push(id);saveProfile();renderAchievements();const a=ACHIEVEMENTS.find(x=>x.id===id);toast('ACHIEVEMENT UNLOCKED: '+a.name);if(id!=='all_achievements'&&ACHIEVEMENTS.filter(a=>a.id!=='all_achievements').every(a=>profile.unlocked.includes(a.id)))unlock('all_achievements');}
@@ -1429,12 +1476,182 @@ if(visorToggleButton){
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;switch(a){case'menu':show('mainMenu');break;case'bonus-box':tapBonusBox();break;case'open-nights':show('nightSelect');break;case'open-extras':show('extrasScreen');break;case'open-achievements':show('achievementsScreen');break;case'open-dex':show('dexScreen');break;case'dex-open':openDexFile(b.dataset.dex);break;case'dex-close':$('dexFile').classList.add('hidden');break;case'open-leaderboards':show('leaderboardScreen');break;case'leaderboard-refresh':loadLeaderboards(true);break;case'open-settings':show('settingsScreen');break;case'select-night':if(!player.isOwner&&+b.dataset.night===7&&!profile.bonusUnlocked){toast('Beat Night 6 and press the victory-screen box 50 times first.');show('nightSelect');break;}startNight(+b.dataset.night);break;case'begin-night':beginNight();break;case'ignore-golden':$('goldenModal').classList.add('hidden');if(game){game.log='You look away from the Custom Night golden figure.';renderGame();}break;case'pause':pauseGame();break;case'resume':resumeGame();break;case'quit-night':game=null;show('mainMenu');break;case'retry-night':startNight(game?.night||1);break;case'night-select':show('nightSelect');break;case'room-left':moveRoom('left');break;case'room-main':moveRoom('main');break;case'room-right':moveRoom('right');break;case'room-bed':moveRoom('bed');break;case'room-closet':moveRoom('closet');break;case'flash':useFlash();break;case'door-left':setDoor('left');break;case'door-right':setDoor('right');break;case'listen':listen();break;case'wind-box':windMusicBox();break;case'shake':shakeOff();break;case'under-bed':goUnderBed();break;case'visor':visorScan();break;case'extras':show('extrasScreen');break;case'plushtrap':show('plushtrapScreen');startPlush();break;case'plush-listen':plushAction('listen');break;case'plush-flash':plushAction('flash');break;case'plush-hide':plushAction('hide');break;case'plush-new-run':createPlushAdventure();break;case'plush-load-slot':loadPlushAdventure(b.dataset.slot);break;case'plush-delete-slot':deletePlushAdventure(b.dataset.slot);break;case'plush-area':travelAdventure(b.dataset.area);break;case'plush-tile':moveAdventureTo(Number(b.dataset.x),Number(b.dataset.y));break;case'plush-move':moveAdventure(Number(b.dataset.dx),Number(b.dataset.dy));break;case'plush-battle-action':rpgPlushAction(b.dataset.move);break;case'bossrush':show('bossRushScreen');startBoss();break;case'boss-dodge':bossAction('dodge');break;case'boss-block':bossAction('block');break;case'boss-strike':bossAction('strike');break;case'boss-add':addRushBoss(b.dataset.bossId);break;case'boss-remove':extras.boss.lineup=extras.boss.lineup.filter(x=>x.id!==b.dataset.bossId);renderBossRush();break;case'boss-up':{const n=Number(b.dataset.index);if(n>0){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n-1,0,q);}renderBossRush();break;}case'boss-down':{const n=Number(b.dataset.index);if(n<extras.boss.lineup.length-1){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n+1,0,q);}renderBossRush();break;}case'boss-start':startBossRush();break;case'boss-battle-action':rpgBossRushAction(b.dataset.move);break;case'boss-reset':startBoss();break;case'deedee':show('deeDeeScreen');break;case'dee-start':startDeeNight();break;case'builder':show('builderScreen');renderBuilder();break;case'builder-create':createBuilder();break;case'builder-mode-ai':setBuilderMode('ai');break;case'builder-mode-manual':setBuilderMode('manual');break;case'builder-generate':runAIBuild();break;case'builder-save-generated':saveGeneratedAnimatronic();break;case'builder-delete':{const p=loadProfile(),index=Number(b.dataset.index),item=p.builder?.[index];if(item){delete customAI['custom_'+item.id];p.builder.splice(index,1);profile=p;saveProfile();renderBuilder();toast(item.name+' deleted.');}break;}case'builder-toggle':{const p=loadProfile(),item=p.builder?.[Number(b.dataset.index)];if(item){item.enabledInCustomNight=!item.enabledInCustomNight;profile=p;saveProfile();renderBuilder();toast(item.name+(item.enabledInCustomNight?' enabled':' disabled')+' in Custom Night.');}break;}case'custom':show('customScreen');renderCustom();break;case'custom-start':startNight(1,customAI);break;case'logout':logout();break;}}
 );
 $('pauseModal').addEventListener('click',e=>{if(e.target===$('pauseModal'))resumeGame();});
-$('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;renderSettings();if(soundOn){getAudio();audioGain(.72,.1);tone(520,.12);if(game&&!game.ended&&!game.paused)startAmbience();}else{stopAmbience();audioGain(0,.08);}});
+$('soundToggle').addEventListener('click',()=>setSoundEnabled(!soundOn));
 $('exportSave').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({player:player.name,profile},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fnaf-nightmare-save.json';a.click();URL.revokeObjectURL(url);});
 
 // Entry points used by screen buttons.
 window.addEventListener('keydown',e=>{if(!$('gameRoot').classList.contains('hidden')){if(e.key==='Escape'){if(game?.paused)resumeGame();else pauseGame();}if(e.key.toLowerCase()==='f')useFlash();if(e.key.toLowerCase()==='l')moveRoom('left');if(e.key.toLowerCase()==='r')moveRoom('right');if(e.key.toLowerCase()==='b')moveRoom('bed');}});
 renderStats();renderNightSelect();renderAchievements();renderDex();
+
+// AUDIO UNLOCK + CUSTOM HORROR FOLEY
+let fnafAudioUnlocked=false,menuSoundNodes=[],menuSoundTimer=null,menuSoundActive=false,gameSoundTimer=null;
+function unlockFnafAudio(){
+ if(!soundOn)return;
+ const c=getAudio();if(!c)return;
+ try{
+  const p=c.resume();
+  if(p&&typeof p.then==='function')p.then(()=>{
+   fnafAudioUnlocked=true;audioGain(.72,.06);
+   if(screen==='mainMenu'&&!game)startMenuSoundscape();
+  }).catch(()=>{});
+  else{fnafAudioUnlocked=true;audioGain(.72,.06);}
+ }catch(e){}
+}
+window.addEventListener('pointerdown',unlockFnafAudio,true);
+window.addEventListener('keydown',unlockFnafAudio,true);
+function sfxNoise(duration=.2,volume=.08,cutoff=1000,filterType='bandpass',pan=0){
+ if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+ try{
+  const c=audioCtx,n=Math.max(1,Math.floor(c.sampleRate*duration)),buffer=c.createBuffer(1,n,c.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<n;i++){const t=i/n,env=Math.pow(Math.sin(Math.PI*t),.72);data[i]=(Math.random()*2-1)*env;}
+  const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),panner=c.createStereoPanner?c.createStereoPanner():null;
+  src.buffer=buffer;filter.type=filterType;filter.frequency.setValueAtTime(cutoff,c.currentTime);filter.Q.value=filterType==='bandpass'?1.1:.7;
+  gain.gain.setValueAtTime(.0001,c.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),c.currentTime+.018);gain.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);
+  src.connect(filter);filter.connect(gain);if(panner){panner.pan.value=Math.max(-1,Math.min(1,pan));gain.connect(panner);panner.connect(audioMaster);}else gain.connect(audioMaster);
+  src.start();src.stop(c.currentTime+duration+.025);
+ }catch(e){}
+}
+function sfxTone(startFreq=140,endFreq=80,duration=.25,volume=.06,wave='triangle',pan=0){
+ if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+ try{
+  const c=audioCtx,o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null;
+  o.type=wave;o.frequency.setValueAtTime(Math.max(18,startFreq),c.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(18,endFreq),c.currentTime+duration);
+  g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),c.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);
+  o.connect(g);if(p){p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(audioMaster);}else g.connect(audioMaster);
+  o.start();o.stop(c.currentTime+duration+.03);
+ }catch(e){}
+}
+function stopMenuSoundscape(){
+ menuSoundActive=false;if(menuSoundTimer){clearTimeout(menuSoundTimer);menuSoundTimer=null;}
+ menuSoundNodes.forEach(n=>{try{n.stop?.();n.disconnect?.();}catch(e){}});menuSoundNodes=[];
+}
+function startMenuSoundscape(){
+ if(!soundOn||menuSoundActive||!audioCtx||audioCtx.state!=='running'||game)return;
+ menuSoundActive=true;
+ try{
+  const c=audioCtx,low=c.createOscillator(),high=c.createOscillator(),filter=c.createBiquadFilter(),gain=c.createGain(),lfo=c.createOscillator(),lfoGain=c.createGain();
+  low.type='sawtooth';low.frequency.value=39;high.type='sine';high.frequency.value=54;filter.type='lowpass';filter.frequency.value=125;gain.gain.value=.014;lfo.frequency.value=.085;lfoGain.gain.value=22;
+  lfo.connect(lfoGain);lfoGain.connect(filter.frequency);low.connect(filter);high.connect(filter);filter.connect(gain);gain.connect(audioMaster);
+  low.start();high.start();lfo.start();menuSoundNodes.push(low,high,lfo,filter,gain,lfoGain);
+ }catch(e){}
+ const tick=()=>{
+  if(!menuSoundActive||!soundOn||screen!=='mainMenu'||game)return;
+  const roll=Math.random();
+  if(roll<.52){sfxNoise(.35+Math.random()*.35,.035,roll<.2?260:700,roll<.2?'lowpass':'bandpass',Math.random()*.9-.45);sfxTone(92+Math.random()*38,42+Math.random()*18,.45,.025,'sawtooth');}
+  else if(roll<.82){sfxTone(520+Math.random()*260,210+Math.random()*110,.18,.025,'square',Math.random()*.8-.4);sfxNoise(.12,.018,2100,'highpass');}
+  else{ sfxNoise(.9,.025,420,'bandpass'); }
+  menuSoundTimer=setTimeout(tick,4800+Math.random()*6200);
+ };
+ menuSoundTimer=setTimeout(tick,1800+Math.random()*2400);
+}
+function stopAmbience(){
+ ambientEnabled=false;
+ if(ambienceTimer){clearTimeout(ambienceTimer);ambienceTimer=null;}
+ if(gameSoundTimer){clearTimeout(gameSoundTimer);gameSoundTimer=null;}
+ ambienceNodes.forEach(n=>{try{n.stop?.();n.disconnect?.();}catch(e){}});ambienceNodes=[];
+}
+function startAmbience(){
+ if(!soundOn||ambientEnabled||!audioCtx||audioCtx.state!=='running')return;
+ stopMenuSoundscape();ambientEnabled=true;
+ try{
+  const c=audioCtx,deep=c.createOscillator(),rumble=c.createOscillator(),filter=c.createBiquadFilter(),gain=c.createGain(),lfo=c.createOscillator(),lfoGain=c.createGain();
+  deep.type='triangle';deep.frequency.value=43;rumble.type='sine';rumble.frequency.value=28;filter.type='lowpass';filter.frequency.value=170;gain.gain.value=.024;lfo.frequency.value=.11;lfoGain.gain.value=14;
+  lfo.connect(lfoGain);lfoGain.connect(filter.frequency);deep.connect(filter);rumble.connect(filter);filter.connect(gain);gain.connect(audioMaster);
+  deep.start();rumble.start();lfo.start();ambienceNodes.push(deep,rumble,lfo,filter,gain,lfoGain);
+ }catch(e){}
+ const tick=()=>{
+  if(!ambientEnabled||!soundOn||!game||game.ended||game.paused)return;
+  const room=game.room,roll=Math.random();
+  if(roll<.34){sfxNoise(.28+Math.random()*.38,.025,room==='closet'?430:room==='bed'?260:850,roll<.16?'lowpass':'bandpass',Math.random()*.9-.45);}
+  else if(roll<.62){sfxTone(room==='bed'?75:room==='closet'?115:58,room==='bed'?34:room==='closet'?72:29,.32,.026,'triangle',Math.random()*.8-.4);sfxNoise(.16,.025,400,'lowpass');}
+  else if(roll<.78){sfxNoise(.65,.022,1200,'bandpass');}
+  gameSoundTimer=setTimeout(tick,3400+Math.random()*5400);
+ };
+ gameSoundTimer=setTimeout(tick,1600+Math.random()*1800);
+}
+function animatronicBreath(id){
+ if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+ const is01=id==='endo01',formant=is01?520:1120,base=is01?104:146;
+ for(let i=0;i<3;i++)setTimeout(()=>{
+  if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+  try{
+   const c=audioCtx,n=Math.floor(c.sampleRate*.36),buffer=c.createBuffer(1,n,c.sampleRate),data=buffer.getChannelData(0);
+   for(let k=0;k<n;k++){const t=k/n,edge=Math.sin(Math.PI*t);data[k]=(Math.random()*2-1)*Math.pow(edge,1.45);}
+   const src=c.createBufferSource(),form=c.createBiquadFilter(),ng=c.createGain(),voice=c.createOscillator(),voiceFilter=c.createBiquadFilter(),vg=c.createGain();
+   src.buffer=buffer;form.type='bandpass';form.frequency.value=formant+(i%2)*85;form.Q.value=1.3;
+   ng.gain.setValueAtTime(.0001,c.currentTime);ng.gain.exponentialRampToValueAtTime(.105,c.currentTime+.05);ng.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.35);
+   voice.type='sawtooth';voice.frequency.setValueAtTime(base,c.currentTime);voice.frequency.exponentialRampToValueAtTime(base*(is01?.76:1.08),c.currentTime+.32);
+   voiceFilter.type='lowpass';voiceFilter.frequency.value=is01?740:1550;
+   vg.gain.setValueAtTime(.0001,c.currentTime);vg.gain.exponentialRampToValueAtTime(is01?.043:.052,c.currentTime+.045);vg.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.34);
+   src.connect(form);form.connect(ng);ng.connect(audioMaster);voice.connect(voiceFilter);voiceFilter.connect(vg);vg.connect(audioMaster);
+   src.start();voice.start();src.stop(c.currentTime+.37);voice.stop(c.currentTime+.37);
+  }catch(e){}
+ },i*470);
+}
+function soundStep(room){
+ if(!soundOn)return;
+ if(room==='bed'){
+  sfxNoise(.3,.12,320,'lowpass');sfxTone(118,56,.34,.075,'triangle');setTimeout(()=>{sfxNoise(.18,.075,950,'bandpass');sfxTone(82,44,.25,.05,'sawtooth');},140);return;
+ }
+ const side=room==='left'?-0.35:room==='right'?.35:0;
+ [0,190,380,560].forEach((delay,i)=>setTimeout(()=>{
+  sfxNoise(.12,.12,i%2?450:850,'lowpass',side);sfxTone(i%2?92:68,i%2?48:35,.17,.07,'triangle',side);
+  sfxNoise(.07,.055,1100,'highpass',side);
+ },delay));
+}
+function soundDoor(closed){
+ if(!soundOn)return;
+ sfxNoise(closed?.43:.22,closed?.2:.12,closed?620:1300,'lowpass');
+ sfxTone(closed?112:170,closed?34:78,.46,closed?.095:.06,'sawtooth');
+ setTimeout(()=>{sfxNoise(.16,.085,2300,'highpass');sfxTone(closed?56:91,closed?30:58,.3,.06,'triangle');},85);
+}
+function soundThreat(id){
+ if(!soundOn)return;
+ if(id==='endo01'||id==='endo02'){animatronicBreath(id);return;}
+ if(id==='toyFoxy'){sfxTone(680,260,.28,.055,'triangle');sfxTone(340,820,.16,.04,'sawtooth',.3);sfxNoise(.2,.09,1800,'highpass');return;}
+ if(id==='ballora'){[440,370,294,247].forEach((f,i)=>setTimeout(()=>sfxTone(f,f*.91,.34,.045,'sine'),i*180));sfxNoise(.5,.035,520,'bandpass');return;}
+ if(id==='springtrap'){sfxNoise(.62,.16,340,'lowpass');sfxTone(86,34,.6,.11,'sawtooth');setTimeout(()=>sfxNoise(.22,.14,1200,'bandpass'),160);return;}
+ if(id==='ennard'){sfxTone(210,48,.72,.085,'sawtooth');sfxNoise(.6,.1,900,'bandpass');setTimeout(()=>sfxTone(480,110,.38,.05,'square'),160);return;}
+ if(id==='nightmare'){sfxNoise(.7,.18,280,'lowpass');sfxTone(62,24,.8,.14,'sawtooth');setTimeout(()=>sfxNoise(.3,.11,1900,'highpass'),110);return;}
+ if(id==='xor'){sfxNoise(.45,.15,2600,'bandpass');sfxTone(380,70,.42,.055,'square');return;}
+ if(id==='deedee'){[587,440,330,220].forEach((f,i)=>setTimeout(()=>sfxTone(f,f*.7,.42,.045,'sine'),i*130));sfxNoise(.15,.03,3000,'highpass');return;}
+ if(id==='manifestation'){sfxNoise(.95,.12,540,'bandpass');sfxTone(72,26,.9,.11,'sawtooth');setTimeout(()=>sfxNoise(.8,.09,1500,'bandpass'),190);return;}
+ if(id==='paperpals'){for(let i=0;i<4;i++)setTimeout(()=>sfxNoise(.18,.15,2400-i*300,'highpass',Math.random()*.8-.4),i*75);return;}
+ if(id==='endoplush'){sfxTone(820,340,.13,.045,'square');sfxNoise(.15,.08,1700,'highpass');setTimeout(()=>sfxTone(420,120,.2,.055,'triangle'),110);return;}
+ if(id==='golden'){sfxNoise(.8,.16,480,'lowpass');sfxTone(46,22,.9,.12,'sawtooth');return;}
+ sfxNoise(.22,.06,900,'bandpass');sfxTone(140,55,.28,.05,'triangle');
+}
+function soundJumpscare(){
+ stopAmbience();stopMenuSoundscape();
+ sfxNoise(.95,.28,2600,'highpass');
+ sfxNoise(.72,.24,720,'bandpass');
+ sfxTone(96,27,1.05,.2,'sawtooth');
+ setTimeout(()=>sfxTone(620,1720,.24,.105,'square'),55);
+ setTimeout(()=>sfxNoise(.36,.2,3600,'highpass'),170);
+ setTimeout(()=>{sfxTone(68,34,.48,.16,'triangle');sfxNoise(.55,.16,540,'lowpass');},260);
+}
+function soundWin(){
+ stopAmbience();stopMenuSoundscape();
+ [392,494,587,784].forEach((f,i)=>setTimeout(()=>sfxTone(f,f*1.02,.28,.055,'sine'),i*170));
+}
+function soundLose(){
+ stopAmbience();[148,111,82,49].forEach((f,i)=>setTimeout(()=>sfxTone(f,f*.68,.42,.09,'sawtooth'),i*210));
+}
+function setSoundEnabled(on){
+ soundOn=!!on;
+ if(screen==='settingsScreen')renderSettings();
+ const text=soundOn?'AUDIO: ON':'AUDIO: OFF';
+ const menuButton=$('menuSoundToggle'),settingsButton=$('soundToggle');
+ if(menuButton){menuButton.textContent=text;menuButton.setAttribute('aria-pressed',soundOn?'true':'false');}
+ if(settingsButton)settingsButton.textContent=soundOn?'SOUND: ON':'SOUND: OFF';
+ if(soundOn){unlockFnafAudio();if(game&&!game.paused&&!game.ended)resumeAmbience();else if(screen==='mainMenu')startMenuSoundscape();}
+ else{stopAmbience();stopMenuSoundscape();if(audioCtx&&audioMaster)audioGain(0,.05);}
+}
+const menuAudioButton=$('menuSoundToggle');
+if(menuAudioButton)menuAudioButton.addEventListener('click',()=>setSoundEnabled(!soundOn));
+const settingsAudioButton=$('soundToggle');
+if(settingsAudioButton)settingsAudioButton.addEventListener('click',()=>setSoundEnabled(!soundOn));
+
 </script>
 </body>
 </html>
