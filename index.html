@@ -286,6 +286,8 @@ button:hover:not(:disabled),button:focus-visible{background:linear-gradient(180d
 #mainMenu .hero-caption{font-weight:900;color:#ffb0c0;text-shadow:0 0 12px #ff234e;animation:captionBlink 3.8s steps(1,end) infinite}
 #mainMenu .menu-actions button{position:relative;overflow:hidden;background:linear-gradient(90deg,#2e0c19,#09060d);border-color:#8b344b;border-left-color:#df4567}
 #mainMenu .menu-actions{position:relative;z-index:30;pointer-events:auto}#mainMenu .menu-actions button,#mainMenu #menuSoundToggle{position:relative;z-index:31;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#mainMenu #menuAchievementsButton{border-color:#c18a9b;border-left-color:#f0a8bc;background:linear-gradient(90deg,#48202f,#100a15)}
+@media(max-height:760px){.app{justify-content:flex-start}.panel{margin-bottom:12px}#mainMenu .hero-art{min-height:190px}#mainMenu .menu-actions{gap:7px}#mainMenu .menu-actions button{min-height:42px;padding:10px 14px}}
 #mainMenu .menu-actions button:after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:24%;background:linear-gradient(90deg,transparent,#ffb1c033,transparent);transform:skewX(-20deg);animation:buttonScan 7s linear infinite;pointer-events:none}
 #mainMenu .menu-actions button:nth-of-type(2n){border-left-color:#7c5265}
 #mainMenu .audio-chip{flex:0 0 auto;width:auto;min-height:30px;padding:6px 9px;font:900 10px monospace;letter-spacing:.1em;color:#ffb5c3;background:#210b15;border-color:#9d3d58;box-shadow:0 0 10px #b5224a33}
@@ -341,7 +343,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <section class="panel hidden" id="welcomeScreen"><div class="center"><h2>PLAYER IDENTIFIED</h2><p class="subtle">Welcome back to the nightmare.</p><h3 id="welcomeName"></h3><p id="welcomeMeta" class="small"></p><button id="continueButton" type="button">CONTINUE</button><button id="logoutButton" class="hidden" type="button">LOG OUT</button></div></section>
   <section class="panel hidden" id="mainMenu">
     <div class="topline"><span>FNAF: NIGHTMARE</span><span id="menuPlayer">PLAYER</span><button type="button" class="audio-chip" id="menuSoundToggle" aria-pressed="true">AUDIO: ON</button></div>
-    <div class="menu-grid"><div class="hero-art" aria-label="A damaged mechanical animatronic staring from the darkness"><div class="hero-grain"></div><div class="hero-ears"><i></i><i></i></div><div class="hero-head"><div class="hero-brow"></div><div class="hero-eyes"><i></i><i></i></div><div class="hero-muzzle"><i></i><i></i><b></b></div><div class="hero-jaw"><i></i><i></i><i></i><i></i><i></i></div><div class="hero-bolts"><i></i><i></i><i></i><i></i></div></div><div class="hero-caption">UNKNOWN UNIT · ACTIVE</div></div><div class="menu-actions"><h2>MAIN MENU</h2><button data-action="open-nights">START NIGHT</button><button data-action="open-extras">EXTRAS</button><button data-action="open-dex">FNAFDEX</button><button data-action="open-achievements">ACHIEVEMENTS</button><button data-action="open-leaderboards">LEADERBOARDS</button><button data-action="open-settings">SETTINGS</button><p class="small">The halls are quiet. That does not mean you are alone.</p></div></div>
+    <div class="menu-grid"><div class="hero-art" aria-label="A damaged mechanical animatronic staring from the darkness"><div class="hero-grain"></div><div class="hero-ears"><i></i><i></i></div><div class="hero-head"><div class="hero-brow"></div><div class="hero-eyes"><i></i><i></i></div><div class="hero-muzzle"><i></i><i></i><b></b></div><div class="hero-jaw"><i></i><i></i><i></i><i></i><i></i></div><div class="hero-bolts"><i></i><i></i><i></i><i></i></div></div><div class="hero-caption">UNKNOWN UNIT · ACTIVE</div></div><div class="menu-actions"><h2>MAIN MENU</h2><button data-action="open-nights">START NIGHT</button><button id="menuAchievementsButton" data-action="open-achievements">ACHIEVEMENTS · 1 / 16</button><button data-action="open-extras">EXTRAS</button><button data-action="open-dex">FNAFDEX</button><button data-action="open-leaderboards">LEADERBOARDS</button><button data-action="open-settings">SETTINGS</button><p class="small">The halls are quiet. That does not mean you are alone.</p></div></div>
     <div class="stats-row"><div class="stat"><b id="menuWins">0</b><span>WINS (NIGHT 6)</span></div><div class="stat"><b id="menuNights">0</b><span>NIGHTS COMPLETED</span></div><div class="stat"><b id="menuTime">0h 0m</b><span>TOTAL PLAYTIME</span></div></div>
   </section>
   <section class="panel hidden" id="nightSelect"><h2>SELECT NIGHT</h2><p class="subtle">Survive from 12 AM to 6 AM. Nights unlock as you complete the previous shift.</p><div class="night-grid" id="nightGrid"></div><div class="back-row"><button data-action="menu">BACK TO MENU</button></div></section>
@@ -577,8 +579,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 (()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{window.__fnafGuestRequested=true;guest.disabled=true;guest.textContent='STARTING GUEST…';document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));const menuPlayer=document.getElementById('menuPlayer');if(menuPlayer)menuPlayer.textContent='GUEST';const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
 </script>
 <script>
-/* Main-menu controls are wired before the game module so they remain responsive
-   even while profile loading or the larger game script is still starting. */
+/* Reliable menu and Back-to-Menu navigation, independent of the game module. */
 (()=>{
  const routes={
   'open-nights':'nightSelect',
@@ -603,9 +604,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    if(typeof window.__fnafMenuNavigate==='function')return window.__fnafMenuNavigate(id);
    return fallbackOpen(id);
   }catch(error){
-   console.error('Main menu navigation failed:',error);
-   fallbackOpen(id);
-   return false;
+   console.error('Navigation failed:',error);
+   return fallbackOpen(id);
   }
  };
  const toggleAudio=()=>{
@@ -614,26 +614,31 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    else window.__fnafPendingAudioToggle=true;
   }catch(error){console.error('Menu audio toggle failed:',error);}
  };
- const handle=(event)=>{
-  const audio=event.target?.closest?.('#menuSoundToggle');
-  if(audio){event.preventDefault();event.stopImmediatePropagation();toggleAudio();return true;}
-  const button=event.target?.closest?.('#mainMenu .menu-actions button[data-action]');
-  if(!button)return false;
-  const id=routes[button.dataset.action];if(!id)return false;
-  event.preventDefault();event.stopImmediatePropagation();navigate(id);return true;
+ const handle=event=>{
+  const target=event.target;
+  if(!target||!target.closest)return false;
+  const audio=target.closest('#menuSoundToggle');
+  if(audio){event.preventDefault();event.stopImmediatePropagation();toggleAudio();return audio;}
+  const back=target.closest('button[data-action="menu"]');
+  if(back){event.preventDefault();event.stopImmediatePropagation();navigate('mainMenu');return back;}
+  const button=target.closest('#mainMenu .menu-actions button[data-action]');
+  if(button){
+   const id=routes[button.dataset.action];
+   if(id){event.preventDefault();event.stopImmediatePropagation();navigate(id);return button;}
+  }
+  return false;
  };
  document.addEventListener('pointerup',event=>{
-  if(handle(event)){
-   const button=event.target?.closest?.('#menuSoundToggle, #mainMenu .menu-actions button[data-action]');
-   lastPointerButton=button;lastPointerAt=Date.now();
-  }
+  const handled=handle(event);
+  if(handled){lastPointerButton=handled;lastPointerAt=Date.now();}
  },true);
  document.addEventListener('click',event=>{
-  const target=event.target?.closest?.('#menuSoundToggle, #mainMenu .menu-actions button[data-action]');
+  const target=event.target?.closest?.('#menuSoundToggle, button[data-action="menu"], #mainMenu .menu-actions button[data-action]');
   if(target&&target===lastPointerButton&&Date.now()-lastPointerAt<900){
    event.preventDefault();event.stopImmediatePropagation();return;
   }
-  handle(event);
+  const handled=handle(event);
+  if(handled){lastPointerButton=null;lastPointerAt=0;}
  },true);
 })();
 </script>
@@ -779,7 +784,7 @@ function toast(message){const old=document.querySelector('.toast');if(old)old.re
 function unlock(id){if(!ACHIEVEMENTS.some(a=>a.id===id)||profile.unlocked.includes(id))return;profile.unlocked.push(id);saveProfile();renderAchievements();const a=ACHIEVEMENTS.find(x=>x.id===id);toast('ACHIEVEMENT UNLOCKED: '+a.name);if(id!=='all_achievements'&&ACHIEVEMENTS.filter(a=>a.id!=='all_achievements').every(a=>profile.unlocked.includes(a.id)))unlock('all_achievements');}
 function discover(id){if(!DEX.some(x=>x.id===id)||profile.dex.includes(id))return;profile.dex.push(id);saveProfile();renderDex();if(DEX.every(x=>profile.dex.includes(x.id)))unlock('completed_fnafdex');}
 function completeMinigame(id){if(!profile.completedMinigames.includes(id))profile.completedMinigames.push(id);saveProfile();if(['plush','boss'].every(x=>profile.completedMinigames.includes(x)))unlock('fun_seeker');}
-function renderStats(){if(!$('menuWins'))return;$('menuPlayer').textContent='PLAYER: '+player.name;$('menuWins').textContent=profile.stats.wins;$('menuNights').textContent=profile.stats.nights_completed;$('menuTime').textContent=formatPlaytime(profile.stats.total_playtime);if($('settingsPlaytime'))$('settingsPlaytime').textContent=formatPlaytime(profile.stats.total_playtime);}
+function renderStats(){if(!$('menuWins'))return;$('menuPlayer').textContent='PLAYER: '+player.name;$('menuWins').textContent=profile.stats.wins;$('menuNights').textContent=profile.stats.nights_completed;$('menuTime').textContent=formatPlaytime(profile.stats.total_playtime);if($('settingsPlaytime'))$('settingsPlaytime').textContent=formatPlaytime(profile.stats.total_playtime);const achievementButton=$('menuAchievementsButton');if(achievementButton)achievementButton.textContent='ACHIEVEMENTS · '+profile.unlocked.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)).length+' / '+ACHIEVEMENTS.length;}
 function formatPlaytime(s){s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h+'h '+m+'m';}
 playtimeTimer=window.setInterval(updatePlaytimeCounter,1000);
 function renderAchievements(){$('achievementCount').textContent=profile.unlocked.length+' / '+ACHIEVEMENTS.length+' UNLOCKED';$('achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<article class="achievement ${profile.unlocked.includes(a.id)?'unlocked':''}"><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><small>${profile.unlocked.includes(a.id)?'★ UNLOCKED':'🔒 LOCKED'}</small></article>`).join('');}
@@ -797,7 +802,7 @@ function setPlayer(user,name){
   if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;
   playerCloudSaveReady=false;
   playerCloudSaveReady=false;
-  player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};
+  player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
   playerPlaytimeReady=false;
   const uid=player.id;
   profile=loadProfile();
@@ -833,7 +838,7 @@ function setPlayer(user,name){
 function forceLocalPlayer(user,name){
  if(window.__fnafGuestRequested||window.__fnafGuestSessionStarted)return;
  try{
-  player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'&&user.app_metadata?.role==='owner'};
+  player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
   playerPlaytimeReady=false;
   profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);profile.unlocked=[...new Set([...(profile.unlocked||[]),'welcome'])];
   if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}
