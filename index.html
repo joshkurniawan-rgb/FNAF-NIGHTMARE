@@ -579,7 +579,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 (()=>{const guest=document.getElementById('guestButton');if(!guest)return;guest.addEventListener('click',()=>{window.__fnafGuestRequested=true;guest.disabled=true;guest.textContent='STARTING GUEST…';document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));const menuPlayer=document.getElementById('menuPlayer');if(menuPlayer)menuPlayer.textContent='GUEST';const gameRoot=document.getElementById('gameRoot');if(gameRoot)gameRoot.classList.add('hidden');window.dispatchEvent(new CustomEvent('fnaf-guest-request'));setTimeout(()=>{guest.disabled=false;guest.textContent='PLAY AS GUEST';},2500);});})();
 </script>
 <script>
-/* Reliable menu and Back-to-Menu navigation, independent of the game module. */
+/* Back navigation is deliberately independent of the game-module click router. */
 (()=>{
  const routes={
   'open-nights':'nightSelect',
@@ -589,42 +589,46 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   'open-leaderboards':'leaderboardScreen',
   'open-settings':'settingsScreen'
  };
- const ids=['authScreen','welcomeScreen','mainMenu','nightSelect','extrasScreen','achievementsScreen','dexScreen','leaderboardScreen','settingsScreen','plushtrapScreen','bossRushScreen','deeDeeScreen','builderScreen','customScreen','endScreen'];
  let lastPointerButton=null,lastPointerAt=0;
- const fallbackOpen=id=>{
-  if(!ids.includes(id))return false;
-  document.querySelectorAll('main.app>section').forEach(section=>section.classList.toggle('hidden',section.id!==id));
-  const game=document.getElementById('gameRoot');if(game)game.classList.add('hidden');
-  ['noteModal','pauseModal','goldenModal'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));
-  window.__fnafPendingMenuScreen=id;
-  return true;
- };
- const navigate=id=>{
+ const showScreen=id=>{
+  if(id==='mainMenu'){
+   try{if(typeof window.__fnafMenuNavigate==='function')window.__fnafMenuNavigate('mainMenu');}catch(error){console.warn('Main-menu cleanup failed:',error);}
+   document.querySelectorAll('main.app > section').forEach(section=>section.classList.toggle('hidden',section.id!=='mainMenu'));
+   document.getElementById('gameRoot')?.classList.add('hidden');
+   ['noteModal','pauseModal','goldenModal','deeFishingModal','plushModal'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+   window.__fnafPendingMenuScreen=null;
+   return true;
+  }
+  if(!routes || !id)return false;
   try{
    if(typeof window.__fnafMenuNavigate==='function')return window.__fnafMenuNavigate(id);
-   return fallbackOpen(id);
-  }catch(error){
-   console.error('Navigation failed:',error);
-   return fallbackOpen(id);
-  }
- };
- const toggleAudio=()=>{
-  try{
-   if(typeof window.__fnafToggleAudio==='function')window.__fnafToggleAudio();
-   else window.__fnafPendingAudioToggle=true;
-  }catch(error){console.error('Menu audio toggle failed:',error);}
+  }catch(error){console.warn('Menu navigation failed:',error);}
+  const section=document.getElementById(id);
+  if(!section)return false;
+  document.querySelectorAll('main.app > section').forEach(item=>item.classList.toggle('hidden',item!==section));
+  document.getElementById('gameRoot')?.classList.add('hidden');
+  window.__fnafPendingMenuScreen=id;
+  return true;
  };
  const handle=event=>{
   const target=event.target;
   if(!target||!target.closest)return false;
   const audio=target.closest('#menuSoundToggle');
-  if(audio){event.preventDefault();event.stopImmediatePropagation();toggleAudio();return audio;}
+  if(audio){
+   event.preventDefault();event.stopImmediatePropagation();
+   try{if(typeof window.__fnafToggleAudio==='function')window.__fnafToggleAudio();else window.__fnafPendingAudioToggle=true;}catch(error){console.error('Menu audio toggle failed:',error);}
+   return audio;
+  }
   const back=target.closest('button[data-action="menu"]');
-  if(back){event.preventDefault();event.stopImmediatePropagation();navigate('mainMenu');return back;}
+  if(back){
+   event.preventDefault();event.stopImmediatePropagation();
+   showScreen('mainMenu');
+   return back;
+  }
   const button=target.closest('#mainMenu .menu-actions button[data-action]');
   if(button){
    const id=routes[button.dataset.action];
-   if(id){event.preventDefault();event.stopImmediatePropagation();navigate(id);return button;}
+   if(id){event.preventDefault();event.stopImmediatePropagation();showScreen(id);return button;}
   }
   return false;
  };
@@ -634,8 +638,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  },true);
  document.addEventListener('click',event=>{
   const target=event.target?.closest?.('#menuSoundToggle, button[data-action="menu"], #mainMenu .menu-actions button[data-action]');
-  if(target&&target===lastPointerButton&&Date.now()-lastPointerAt<900){
-   event.preventDefault();event.stopImmediatePropagation();return;
+  if(target&&target===lastPointerButton&&Date.now()-lastPointerAt<1200){
+   event.preventDefault();event.stopImmediatePropagation();lastPointerButton=null;lastPointerAt=0;return;
   }
   const handled=handle(event);
   if(handled){lastPointerButton=null;lastPointerAt=0;}
