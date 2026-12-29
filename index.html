@@ -322,6 +322,39 @@ button:hover:not(:disabled),button:focus-visible{background:linear-gradient(180d
 button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #enemyFigure model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;pointer-events:none}#enemyFigure:has(model-viewer){width:min(390px,58vw);height:min(74vh,680px);top:51%;filter:drop-shadow(0 0 22px #a9a1b8aa)}
+
+/* Dedicated Night 6 victory screen: black void, locked box, and one exit. */
+#endScreen.night6-victory{
+ position:fixed;inset:0;z-index:70;width:100vw;height:100vh;height:100dvh;
+ max-width:none;margin:0;padding:22px;border:0;border-radius:0;
+ display:grid;place-items:center;overflow:auto;background:#000;
+ box-shadow:none;
+}
+#endScreen.night6-victory:before{display:none}
+#endScreen.night6-victory .center{width:min(560px,100%);margin:auto}
+#endScreen.night6-victory .center>h2,
+#endScreen.night6-victory .center>p,
+#endScreen.night6-victory .center>.stats-row,
+#endScreen.night6-victory .center>button[data-action="retry-night"],
+#endScreen.night6-victory .center>button[data-action="night-select"]{display:none!important}
+#endScreen.night6-victory #bonusBoxArea{
+ display:block!important;max-width:520px;margin:0 auto 24px;padding:10px;
+ border:0;background:transparent;box-shadow:none;
+}
+#endScreen.night6-victory #bonusBoxMessage{display:none}
+#endScreen.night6-victory #bonusBoxButton{
+ width:min(300px,86vw);height:150px;margin:0 auto 16px;
+}
+#endScreen.night6-victory .center>button[data-action="menu"]{
+ display:block;width:min(260px,90%);margin:0 auto;
+ background:#080808;border:1px solid #777;color:#eee;
+}
+#endScreen.night6-victory .center>button[data-action="menu"]:hover{
+ background:#191919;border-color:#ddd;
+}
+#endScreen.night6-victory #bonusBoxProgress{color:#c9c9c9;text-align:center}
+.achievement.locked-achievement{opacity:.78;border-style:dashed}
+.achievement-list{max-height:none;overflow:visible}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
@@ -741,7 +774,11 @@ window.__fnafMenuNavigate=id=>{if(!screens.includes(id))return false;show(id);re
 if(window.__fnafPendingMenuScreen){const pending=window.__fnafPendingMenuScreen;window.__fnafPendingMenuScreen=null;window.__fnafMenuNavigate(pending);}
 function stopAllTimers(){if(gameTimer){clearInterval(gameTimer);gameTimer=null;}if(extraTimer){clearInterval(extraTimer);extraTimer=null;}if(leaderboardRefreshTimer){clearInterval(leaderboardRefreshTimer);leaderboardRefreshTimer=null;}}
 
-function handleFnafActionButton(b){const a=b.dataset.action;switch(a){case'continue':if(player?.id&&player.id!=='guest'){show('mainMenu');}else{show('authScreen');}break;case'menu':show('mainMenu');break;case'bonus-box':tapBonusBox();break;case'open-nights':show('nightSelect');break;case'open-extras':show('extrasScreen');break;case'open-achievements':show('achievementsScreen');break;case'open-dex':show('dexScreen');break;case'dex-open':openDexFile(b.dataset.dex);break;case'dex-close':$('dexFile').classList.add('hidden');break;case'open-leaderboards':show('leaderboardScreen');break;case'leaderboard-refresh':loadLeaderboards(true);break;case'open-settings':show('settingsScreen');break;case'select-night':if(!player.isOwner&&+b.dataset.night===7&&!profile.bonusUnlocked){toast('Beat Night 6 and press the victory-screen box 50 times first.');show('nightSelect');break;}startNight(+b.dataset.night);break;case'begin-night':beginNight();break;case'ignore-golden':$('goldenModal').classList.add('hidden');if(game){game.log='You look away from the Custom Night golden figure.';renderGame();}break;case'pause':pauseGame();break;case'resume':resumeGame();break;case'quit-night':game=null;show('mainMenu');break;case'retry-night':startNight(game?.night||1);break;case'night-select':show('nightSelect');break;case'room-left':moveRoom('left');break;case'room-main':moveRoom('main');break;case'room-right':moveRoom('right');break;case'room-bed':moveRoom('bed');break;case'room-closet':moveRoom('closet');break;case'flash':useFlash();break;case'door-left':setDoor('left');break;case'door-right':setDoor('right');break;case'listen':listen();break;case'wind-box':windMusicBox();break;case'shake':shakeOff();break;case'under-bed':goUnderBed();break;case'visor':visorScan();break;case'extras':show('extrasScreen');break;case'plushtrap':show('plushtrapScreen');startPlush();break;case'plush-listen':plushAction('listen');break;case'plush-flash':plushAction('flash');break;case'plush-hide':plushAction('hide');break;case'plush-new-run':createPlushAdventure();break;case'plush-load-slot':loadPlushAdventure(b.dataset.slot);break;case'plush-delete-slot':deletePlushAdventure(b.dataset.slot);break;case'plush-area':travelAdventure(b.dataset.area);break;case'plush-tile':moveAdventureTo(Number(b.dataset.x),Number(b.dataset.y));break;case'plush-move':moveAdventure(Number(b.dataset.dx),Number(b.dataset.dy));break;case'plush-battle-action':rpgPlushAction(b.dataset.move);break;case'bossrush':show('bossRushScreen');startBoss();break;case'boss-dodge':bossAction('dodge');break;case'boss-block':bossAction('block');break;case'boss-strike':bossAction('strike');break;case'boss-add':addRushBoss(b.dataset.bossId);break;case'boss-remove':extras.boss.lineup=extras.boss.lineup.filter(x=>x.id!==b.dataset.bossId);renderBossRush();break;case'boss-up':{const n=Number(b.dataset.index);if(n>0){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n-1,0,q);}renderBossRush();break;}case'boss-down':{const n=Number(b.dataset.index);if(n<extras.boss.lineup.length-1){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n+1,0,q);}renderBossRush();break;}case'boss-start':startBossRush();break;case'boss-battle-action':rpgBossRushAction(b.dataset.move);break;case'boss-reset':startBoss();break;case'deedee':show('deeDeeScreen');break;case'dee-start':startDeeNight();break;case'builder':show('builderScreen');renderBuilder();break;case'builder-create':createBuilder();break;case'builder-mode-ai':setBuilderMode('ai');break;case'builder-mode-manual':setBuilderMode('manual');break;case'builder-generate':runAIBuild();break;case'builder-save-generated':saveGeneratedAnimatronic();break;case'builder-delete':{const p=loadProfile(),index=Number(b.dataset.index),item=p.builder?.[index];if(item){delete customAI['custom_'+item.id];p.builder.splice(index,1);profile=p;saveProfile();renderBuilder();toast(item.name+' deleted.');}break;}case'builder-toggle':{const p=loadProfile(),item=p.builder?.[Number(b.dataset.index)];if(item){item.enabledInCustomNight=!item.enabledInCustomNight;profile=p;saveProfile();renderBuilder();toast(item.name+(item.enabledInCustomNight?' enabled':' disabled')+' in Custom Night.');}break;}case'custom':show('customScreen');renderCustom();break;case'custom-start':startNight(1,customAI);break;case'logout':logout();break;}}
+function handleFnafActionButton(b){const a=b.dataset.action;switch(a){case'continue':if(player?.id&&player.id!=='guest'){show('mainMenu');}else{show('authScreen');}break;case'menu':show('mainMenu');break;case'bonus-box':tapBonusBox();break;case'open-nights':show('nightSelect');break;case'open-extras':show('extrasScreen');break;case'open-achievements':show('achievementsScreen');break;case'open-dex':show('dexScreen');break;case'dex-open':openDexFile(b.dataset.dex);break;case'dex-close':$('dexFile').classList.add('hidden');break;case'open-leaderboards':show('leaderboardScreen');break;case'leaderboard-refresh':loadLeaderboards(true);break;case'open-settings':show('settingsScreen');break;case'select-night':{
+ const n=Number(b.dataset.night);
+ if(!Number.isInteger(n)||n<1||n>6){toast('Choose one of Nights 1–6. Bonus Night is only entered through the box.');break;}
+ startNight(n);break;
+}case'begin-night':beginNight();break;case'ignore-golden':$('goldenModal').classList.add('hidden');if(game){game.log='You look away from the Custom Night golden figure.';renderGame();}break;case'pause':pauseGame();break;case'resume':resumeGame();break;case'quit-night':game=null;show('mainMenu');break;case'retry-night':startNight(game?.night||1);break;case'night-select':show('nightSelect');break;case'room-left':moveRoom('left');break;case'room-main':moveRoom('main');break;case'room-right':moveRoom('right');break;case'room-bed':moveRoom('bed');break;case'room-closet':moveRoom('closet');break;case'flash':useFlash();break;case'door-left':setDoor('left');break;case'door-right':setDoor('right');break;case'listen':listen();break;case'wind-box':windMusicBox();break;case'shake':shakeOff();break;case'under-bed':goUnderBed();break;case'visor':visorScan();break;case'extras':show('extrasScreen');break;case'plushtrap':show('plushtrapScreen');startPlush();break;case'plush-listen':plushAction('listen');break;case'plush-flash':plushAction('flash');break;case'plush-hide':plushAction('hide');break;case'plush-new-run':createPlushAdventure();break;case'plush-load-slot':loadPlushAdventure(b.dataset.slot);break;case'plush-delete-slot':deletePlushAdventure(b.dataset.slot);break;case'plush-area':travelAdventure(b.dataset.area);break;case'plush-tile':moveAdventureTo(Number(b.dataset.x),Number(b.dataset.y));break;case'plush-move':moveAdventure(Number(b.dataset.dx),Number(b.dataset.dy));break;case'plush-battle-action':rpgPlushAction(b.dataset.move);break;case'bossrush':show('bossRushScreen');startBoss();break;case'boss-dodge':bossAction('dodge');break;case'boss-block':bossAction('block');break;case'boss-strike':bossAction('strike');break;case'boss-add':addRushBoss(b.dataset.bossId);break;case'boss-remove':extras.boss.lineup=extras.boss.lineup.filter(x=>x.id!==b.dataset.bossId);renderBossRush();break;case'boss-up':{const n=Number(b.dataset.index);if(n>0){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n-1,0,q);}renderBossRush();break;}case'boss-down':{const n=Number(b.dataset.index);if(n<extras.boss.lineup.length-1){const q=extras.boss.lineup.splice(n,1)[0];extras.boss.lineup.splice(n+1,0,q);}renderBossRush();break;}case'boss-start':startBossRush();break;case'boss-battle-action':rpgBossRushAction(b.dataset.move);break;case'boss-reset':startBoss();break;case'deedee':show('deeDeeScreen');break;case'dee-start':startDeeNight();break;case'builder':show('builderScreen');renderBuilder();break;case'builder-create':createBuilder();break;case'builder-mode-ai':setBuilderMode('ai');break;case'builder-mode-manual':setBuilderMode('manual');break;case'builder-generate':runAIBuild();break;case'builder-save-generated':saveGeneratedAnimatronic();break;case'builder-delete':{const p=loadProfile(),index=Number(b.dataset.index),item=p.builder?.[index];if(item){delete customAI['custom_'+item.id];p.builder.splice(index,1);profile=p;saveProfile();renderBuilder();toast(item.name+' deleted.');}break;}case'builder-toggle':{const p=loadProfile(),item=p.builder?.[Number(b.dataset.index)];if(item){item.enabledInCustomNight=!item.enabledInCustomNight;profile=p;saveProfile();renderBuilder();toast(item.name+(item.enabledInCustomNight?' enabled':' disabled')+' in Custom Night.');}break;}case'custom':show('customScreen');renderCustom();break;case'custom-start':startNight(1,customAI);break;case'logout':logout();break;}}
 // One action dispatcher handles normal clicks and a safe pointer fallback.
 // Some touch browsers occasionally fail to deliver the synthetic click after a tap.
 // The fallback waits briefly; a normal click cancels it to prevent double actions.
@@ -791,9 +828,22 @@ function completeMinigame(id){if(!profile.completedMinigames.includes(id))profil
 function renderStats(){if(!$('menuWins'))return;$('menuPlayer').textContent='PLAYER: '+player.name;$('menuWins').textContent=profile.stats.wins;$('menuNights').textContent=profile.stats.nights_completed;$('menuTime').textContent=formatPlaytime(profile.stats.total_playtime);if($('settingsPlaytime'))$('settingsPlaytime').textContent=formatPlaytime(profile.stats.total_playtime);const achievementButton=$('menuAchievementsButton');if(achievementButton)achievementButton.textContent='ACHIEVEMENTS · '+profile.unlocked.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)).length+' / '+ACHIEVEMENTS.length;}
 function formatPlaytime(s){s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h+'h '+m+'m';}
 playtimeTimer=window.setInterval(updatePlaytimeCounter,1000);
-function renderAchievements(){$('achievementCount').textContent=profile.unlocked.length+' / '+ACHIEVEMENTS.length+' UNLOCKED';$('achievementList').innerHTML=ACHIEVEMENTS.map(a=>`<article class="achievement ${profile.unlocked.includes(a.id)?'unlocked':''}"><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><small>${profile.unlocked.includes(a.id)?'★ UNLOCKED':'🔒 LOCKED'}</small></article>`).join('');}
+function renderAchievements(){
+ const unlockedIds=new Set((Array.isArray(profile.unlocked)?profile.unlocked:[]).filter(id=>ACHIEVEMENTS.some(a=>a.id===id)));
+ $('achievementCount').textContent=unlockedIds.size+' / '+ACHIEVEMENTS.length+' UNLOCKED';
+ $('achievementList').innerHTML=ACHIEVEMENTS.map(a=>{
+  const unlocked=unlockedIds.has(a.id);
+  return `<article class="achievement ${unlocked?'unlocked':'locked-achievement'}"><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><small>${unlocked?'★ UNLOCKED':'🔒 LOCKED'}</small></article>`;
+ }).join('');
+}
 function openDexFile(id){const d=DEX.find(x=>x.id===id);if(!d)return;$('dexFileName').textContent=d.name.toUpperCase();$('dexFileAppearance').textContent=d.appearance||'Not documented.';$('dexFileDescription').textContent=d.description||'Not documented.';$('dexFileMechanics').textContent=d.mechanics;$('dexFileCounter').textContent=d.counter;$('dexFileLore').textContent=d.lore;$('dexFile').classList.remove('hidden');$('dexFile').scrollIntoView({behavior:'smooth',block:'nearest'});}function renderDex(){$('dexCount').textContent=profile.dex.filter(id=>DEX.some(d=>d.id===id)).length+' / '+DEX.length+' DISCOVERED';$('dexGrid').innerHTML=DEX.map(d=>`<button class="dex-card dex-name ${profile.dex.includes(d.id)?'unlocked':''}" data-action="dex-open" data-dex="${d.id}">${esc(d.name)}<small>${profile.dex.includes(d.id)?'DISCOVERED':'FILE AVAILABLE'}</small></button>`).join('');}
-function renderNightSelect(){$('nightGrid').innerHTML=Array.from({length:7},(_,i)=>i+1).map(n=>{const unlocked=!!player.isOwner||(n===7?!!profile.bonusUnlocked:n<=Math.min(profile.maxNight,6));return`<button data-action="select-night" data-night="${n}" ${unlocked?'':'disabled'}>${n===7?'BONUS NIGHT':'NIGHT '+n}<small>${player.isOwner?'OWNER ACCESS':n===7?(unlocked?'UNLOCKED':'SECRET — LOCKED'):unlocked?'AVAILABLE':'LOCKED'}</small></button>`}).join('');}
+function renderNightSelect(){
+ const highest=Math.max(1,Math.min(6,Number(profile.maxNight)||1));
+ $('nightGrid').innerHTML=Array.from({length:6},(_,i)=>i+1).map(n=>{
+  const unlocked=!!player.isOwner||n<=highest;
+  return `<button type="button" data-action="select-night" data-night="${n}" ${unlocked?'':'disabled'}>NIGHT ${n}<small>${unlocked?(player.isOwner?'OWNER ACCESS':'AVAILABLE'):'LOCKED'}</small></button>`;
+ }).join('');
+}
 function renderSettings(){$('settingsName').textContent=player.name;$('settingsAccount').textContent=player.guest?'Guest session':'Username-only account';$('settingsLogout').classList.toggle('hidden',player.guest);if($('settingsPlaytime'))$('settingsPlaytime').textContent=formatPlaytime(profile.stats.total_playtime);$('soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF');}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function authAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.com';}function legacyAuthAddress(name){return name.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.fnaf-nightmare.invalid';}
@@ -813,7 +863,17 @@ function setPlayer(user,name){
   profile=mergeProfile(profile,user.user_metadata?.fnaf_save);
   profile.unlocked.push('welcome');
   profile.unlocked=[...new Set(profile.unlocked)];
-  if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}
+  if(player.isOwner){
+   profile.unlocked=ACHIEVEMENTS.map(a=>a.id);
+   profile.dex=DEX.map(d=>d.id);
+   profile.maxNight=6;
+   profile.night6Victory=true;
+   if(profile.bonusBoxVersion!==2){
+    profile.bonusBoxCount=0;
+    profile.bonusUnlocked=false;
+    profile.bonusBoxVersion=2;
+   }
+  }
   lastCloudBackupAt=0;
   $('welcomeName').textContent=player.name;
   $('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';
@@ -845,7 +905,17 @@ function forceLocalPlayer(user,name){
   player={id:user.id,name:user.user_metadata?.display_name||user.user_metadata?.username||name||'Player',guest:false,isOwner:user.id==='05b01ddf-3aad-4da0-ae11-222b82c4d87d'};
   playerPlaytimeReady=false;
   profile=loadProfile();profile=mergeProfile(profile,user.user_metadata?.fnaf_save);profile.unlocked=[...new Set([...(profile.unlocked||[]),'welcome'])];
-  if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}
+  if(player.isOwner){
+   profile.unlocked=ACHIEVEMENTS.map(a=>a.id);
+   profile.dex=DEX.map(d=>d.id);
+   profile.maxNight=6;
+   profile.night6Victory=true;
+   if(profile.bonusBoxVersion!==2){
+    profile.bonusBoxCount=0;
+    profile.bonusUnlocked=false;
+    profile.bonusBoxVersion=2;
+   }
+  }
   activatePlayerPlaytime();
   try{localStorage.setItem(getProfileKey(),JSON.stringify(profile));}catch(e){}
   $('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');const authStatus=$('authMessage');if(authStatus)authStatus.textContent='';
@@ -1014,7 +1084,14 @@ async function loadLeaderboards(forceSync=false){
 $('leaderboardTabs').addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(!b)return;currentBoard=b.dataset.board;$('leaderboardTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadLeaderboards(false);});
 
 document.addEventListener('pointermove',e=>{if(game&&!game.ended&&!$('gameRoot').classList.contains('hidden'))moveGameCursor(e.clientX,e.clientY);},{passive:true});document.addEventListener('pointerleave',()=>{$('gameCursor')?.classList.add('hidden');},{passive:true});document.addEventListener('pointerdown',e=>{if(game&&!game.ended&&!$('gameRoot').classList.contains('hidden'))moveGameCursor(e.clientX,e.clientY);},{passive:true});
-document.addEventListener('pointermove',e=>{if(!game||game.ended||game.springtrapMode!=='face')return;game.springtrapShake=(game.springtrapShake||0)+Math.abs(e.movementX||0)+Math.abs(e.movementY||0);if(game.springtrapShake>=420)clearSpringtrapFace();},{passive:true});document.addEventListener('touchmove',e=>{if(!game||game.ended||game.springtrapMode!=='face')return;const p=e.touches&&e.touches[0];if(!p)return;const x=p.clientX,y=p.clientY,prev=game.springtrapTouchPoint,face=$('springtrapCursorFace');if(face&&game.springtrapMode==='face'){face.style.left=x+'px';face.style.top=y+'px';}game.springtrapTouchPoint={x,y};if(prev)game.springtrapShake=(game.springtrapShake||0)+Math.abs(x-prev.x)+Math.abs(y-prev.y);if(game.springtrapShake>=420)clearSpringtrapFace();},{passive:true});document.addEventListener('touchend',()=>{if(game)game.springtrapTouchPoint=null;},{passive:true});function startNight(n,ai=null){const goldenAI=ai?Number(ai.golden)||0:0;game={ennardNext:18,paperNext:32,xorRoom:'main',xorNext:18,xorAway:false,xorDeadline:0,xorLastShown:-1,xorFoundRoom:null,xorShowUntil:0,visorGreen:false,springtrapMode:'idle',springtrapNext:10,springtrapDeadline:0,springtrapShake:0,springtrapUnderBed:false,night:n,deeMode:false,deeEnraged:false,deeCalmCount:0,deeLocation:null,deeRoster:[],deeStage:1,deeNextSummon:0,seconds:0,sanity:100,power:100,room:'main',leftDoor:false,rightDoor:false,paused:false,ai:ai||{},custom:!!ai,threats:[],nextSpawn:8,runTime:0,sanityKeeper:true,manifestationWhispered:false,goldenSeen:false,goldenAt:goldenAI>0?45+(20-goldenAI)*1.8:Infinity,flushAwarded:false,paper:false,paperNext:32,borrowedTime:0,lastSavedBucket:0,log:'The night begins. Keep watch.',ended:false};$('gameScene').dataset.room='main';$('nightLabel').textContent=n===7?'BONUS NIGHT':ai?'CUSTOM NIGHT':'NIGHT '+n;$('noteModal').classList.remove('hidden');}
+document.addEventListener('pointermove',e=>{if(!game||game.ended||game.springtrapMode!=='face')return;game.springtrapShake=(game.springtrapShake||0)+Math.abs(e.movementX||0)+Math.abs(e.movementY||0);if(game.springtrapShake>=420)clearSpringtrapFace();},{passive:true});document.addEventListener('touchmove',e=>{if(!game||game.ended||game.springtrapMode!=='face')return;const p=e.touches&&e.touches[0];if(!p)return;const x=p.clientX,y=p.clientY,prev=game.springtrapTouchPoint,face=$('springtrapCursorFace');if(face&&game.springtrapMode==='face'){face.style.left=x+'px';face.style.top=y+'px';}game.springtrapTouchPoint={x,y};if(prev)game.springtrapShake=(game.springtrapShake||0)+Math.abs(x-prev.x)+Math.abs(y-prev.y);if(game.springtrapShake>=420)clearSpringtrapFace();},{passive:true});document.addEventListener('touchend',()=>{if(game)game.springtrapTouchPoint=null;},{passive:true});function startNight(n,ai=null){
+ if(Number(n)===7&&!window.__fnafBonusEntry){
+  toast('Bonus Night can only be entered through the locked box after Night 6.');
+  return;
+ }
+ $('endScreen').classList.add('hidden');
+ $('endScreen').classList.remove('night6-victory');
+ const goldenAI=ai?Number(ai.golden)||0:0;game={ennardNext:18,paperNext:32,xorRoom:'main',xorNext:18,xorAway:false,xorDeadline:0,xorLastShown:-1,xorFoundRoom:null,xorShowUntil:0,visorGreen:false,springtrapMode:'idle',springtrapNext:10,springtrapDeadline:0,springtrapShake:0,springtrapUnderBed:false,night:n,deeMode:false,deeEnraged:false,deeCalmCount:0,deeLocation:null,deeRoster:[],deeStage:1,deeNextSummon:0,seconds:0,sanity:100,power:100,room:'main',leftDoor:false,rightDoor:false,paused:false,ai:ai||{},custom:!!ai,threats:[],nextSpawn:8,runTime:0,sanityKeeper:true,manifestationWhispered:false,goldenSeen:false,goldenAt:goldenAI>0?45+(20-goldenAI)*1.8:Infinity,flushAwarded:false,paper:false,paperNext:32,borrowedTime:0,lastSavedBucket:0,log:'The night begins. Keep watch.',ended:false};$('gameScene').dataset.room='main';$('nightLabel').textContent=n===7?'BONUS NIGHT':ai?'CUSTOM NIGHT':'NIGHT '+n;$('noteModal').classList.remove('hidden');}
 function beginNight(){$('noteModal').classList.add('hidden');$('gameRoot').classList.remove('hidden');moveGameCursor(Math.round(window.innerWidth/2),Math.round(window.innerHeight/2));resumeAmbience();tone(145,.2,'triangle');gameTimer=setInterval(tickGame,100);renderGame();}
 function pixelRoomSvg(room,underbed=false){
  const stripeWall=Array.from({length:19},(_,i)=>'<rect x="'+(i*54+8)+'" y="0" width="13" height="345" fill="#78a9c8" opacity=".46"/>').join('');
@@ -1166,8 +1243,52 @@ function tickEnnard(){if(!game||game.night!==7||game.custom||activeAI('ennard')<
 function tickXor(){if(!game||activeAI('xor')<=0)return false;if(!game.xorRoom)game.xorRoom='main';if(!game.xorAway&&game.xorRoom==='main'&&game.seconds>=game.xorNext){const rooms=['left','right','closet','bed'];game.xorRoom=rooms[Math.floor(Math.random()*rooms.length)];game.xorAway=true;game.xorDeadline=0;game.log='Nightmare XOR has randomly left the MAIN ROOM. Use the green visor to search for him.';renderGame();}if(game.xorDeadline&&game.seconds>=game.xorDeadline){endNight(false,'Nightmare XOR was not found within the 8-second search window.');return true;}if(game.xorDeadline){const left=Math.ceil(game.xorDeadline-game.seconds);if(left!==game.xorLastShown){game.xorLastShown=left;game.log='FIND NIGHTMARE XOR! '+left+' SECONDS LEFT.';renderGame();}}return false;}
 function moveRoom(room){if(!game||game.ended||game.transitioning||room===game.room)return;if(game.springtrapMode==='underbed'&&room!=='bed'){game.log='Stay under the bed and use your flashlight to repel Springtrap!';renderGame();return;}if(game.deeMode&&game.deeEnraged&&game.deeLocation===room){game.room=room;startDeeFishing();return;}const activeGame=game;game.transitioning=true;const scene=$('gameScene');const turningToOrFromBed=room==='bed'||game.room==='bed';scene.classList.remove('is-running','is-bed-turn');void scene.offsetWidth;scene.classList.add(turningToOrFromBed?'is-bed-turn':'is-running');soundStep(room);tone(room==='bed'?390:130,.09);setTimeout(()=>{if(game!==activeGame||game.ended)return;game.room=room;game.transitioning=false;scene.classList.remove('is-running','is-bed-turn');tone(room==='main'?240:130,.09);tone(room==='bed'?390:room==='closet'?105:room==='left'?175:205,.12,'triangle');game.log=({main:'You return to the main room. Sanity recovers by 1% per second here.',left:'You enter the left hallway. Listen before moving farther.',right:'You enter the right hallway. Something may be waiting.',closet:'You step into the closet. Watch for movement.',bed:'You turn around toward the bed. The music box is within reach.'})[room];renderGame();},720);}
 function interact(){if(!game)return;const t=game.threats.find(x=>x.room===game.room);if(!t){game.log='There is nothing to interact with here.';renderGame();return;}if(t.id==='endoplush'){game.log='Endoplush is assembling himself. Do not disturb the sequence.';renderGame();return;}if(t.id==='toyFoxy'&&game.room==='closet'){game.log='Three plushies are in the closet. Use the flashlight on each one.';renderGame();return;}if(t.id==='paperpals'){game.log='Buddy has been launched. Switch locations now!';renderGame();return;}game.log='You cannot safely interact with this threat. Use the correct countermeasure.';renderGame();}
-function endNight(won,reason,killerId=null){if(!game||game.ended)return;game.ended=true;game.transitioning=false;$('gameScene').classList.remove('is-running','is-bed-turn');stopAllTimers();$('goldenEasterEgg').classList.add('hidden');if(won)soundWin();else soundJumpscare();$('gameRoot').classList.add('hidden');$('gameCursor')?.classList.add('hidden');const isNight6Victory=won&&game.night===6&&!game.custom&&!game.deeMode;$('bonusBoxArea').classList.toggle('hidden',!(isNight6Victory&&!profile.bonusUnlocked));if(isNight6Victory){$('bonusBoxProgress').textContent='A strange box is waiting... '+(profile.bonusBoxCount||0)+' / 50 presses';$('bonusBoxButton').disabled=false;$('bonusBoxButton').querySelector('.box-label').textContent='MYSTERY BOX · LOCKED';}const seconds=Math.floor(game.seconds);$('endTitle').textContent=game.goldenEasterEgg?'SYSTEM ERROR':won?'6 AM — NIGHT SURVIVED':({manifestation:'MANIFESTATION',endo01:'NIGHTMARE ENDO 01',endo02:'NIGHTMARE ENDO 02',toyFoxy:'NIGHTMARE TOY FOXY',ballora:'NIGHTMARE BALLORA',springtrap:'NIGHTMARE SPRINGTRAP',ennard:'NIGHTMARE ENNARD',nightmare:'NIGHTMARE',xor:'NIGHTMARE XOR',paperpals:'NIGHTMARE PAPERPALS',deedee:'NIGHTMARE DEE DEE',endoplush:'ENDOPLUSH',golden:'NIGHTMARE GOLDEN FREDDY'}[killerId]||(/manifestation/i.test(reason||'')?'MANIFESTATION':/nightmare endo 01/i.test(reason||'')?'NIGHTMARE ENDO 01':/nightmare endo 02/i.test(reason||'')?'NIGHTMARE ENDO 02':/nightmare toy foxy/i.test(reason||'')?'NIGHTMARE TOY FOXY':/nightmare ballora/i.test(reason||'')?'NIGHTMARE BALLORA':/nightmare springtrap/i.test(reason||'')?'NIGHTMARE SPRINGTRAP':/nightmare ennard/i.test(reason||'')?'NIGHTMARE ENNARD':/nightmare xor/i.test(reason||'')?'NIGHTMARE XOR':/nightmare paperpals|paperpals caught/i.test(reason||'')?'NIGHTMARE PAPERPALS':/nightmare dee dee/i.test(reason||'')?'NIGHTMARE DEE DEE':/endoplush/i.test(reason||'')?'ENDOPLUSH':'NIGHTMARE'));$('endText').textContent=reason;$('endTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('endNight').textContent=game.deeMode?"DEE DEE'S NIGHT":game.night===7?'BONUS':game.custom?'CUSTOM':game.night;$('endSanity').textContent=Math.max(0,Math.round(game.sanity))+'%';if(won){if(!game.custom&&!game.deeMode){profile.stats.nights_completed++;profile.maxNight=Math.max(profile.maxNight,game.night+1);}if(game.night===3)unlock('insomnia');if(game.night===6){unlock('nightmare_conquered');profile.stats.wins++;profile.night6Victory=true;}if(game.night===7)unlock('changed_fate');if(game.sanityKeeper&&game.sanity>=71)unlock('sanity_keeper');if(game.custom&&['endo01','endo02','toyFoxy','ballora','springtrap','ennard','nightmare','xor'].every(id=>Number(game.ai[id])===20))unlock('nightmare_champ');if(game.night===6&&game.flushAwarded)unlock('toilet');}saveProfile();const revealEnd=()=>{if(isNight6Victory){const glitch=$('night6Distortion');glitch.classList.remove('active');void glitch.offsetWidth;glitch.classList.add('active');setTimeout(()=>{glitch.classList.remove('active');show('endScreen');},1650);}else show('endScreen');};if(!won){const js=$('jumpscareOverlay');js.classList.remove('hidden');js.dataset.killer=killerId||'unknown';setTimeout(()=>{js.classList.add('hidden');revealEnd();},720);}else revealEnd();}
-function tapBonusBox(){if(screen!=='endScreen'||!profile.night6Victory||profile.bonusUnlocked){return;}const box=$('bonusBoxButton');tone(92,.09,'square');setTimeout(()=>tone(68,.12,'triangle'),55);box.classList.remove('shaking');void box.offsetWidth;box.classList.add('shaking');setTimeout(()=>box.classList.remove('shaking'),520);profile.bonusBoxCount=Math.min(50,(Number(profile.bonusBoxCount)||0)+1);if(profile.bonusBoxCount>=50){profile.bonusUnlocked=true;$('bonusBoxProgress').textContent='The lock snaps open... BONUS NIGHT UNLOCKED!';box.disabled=true;box.querySelector('.box-label').textContent='MYSTERY BOX · OPEN';box.classList.remove('shaking');saveProfile();renderNightSelect();toast('BONUS NIGHT UNLOCKED!');return;}$('bonusBoxProgress').textContent='The locked box rattles... '+profile.bonusBoxCount+' / 50 presses';box.querySelector('.box-label').textContent='MYSTERY BOX · '+profile.bonusBoxCount+'/50';saveProfile();}
+function endNight(won,reason,killerId=null){if(!game||game.ended)return;game.ended=true;game.transitioning=false;$('gameScene').classList.remove('is-running','is-bed-turn');stopAllTimers();$('goldenEasterEgg').classList.add('hidden');if(won)soundWin();else soundJumpscare();$('gameRoot').classList.add('hidden');$('gameCursor')?.classList.add('hidden');const isNight6Victory=won&&game.night===6&&!game.custom&&!game.deeMode;$('bonusBoxArea').classList.toggle('hidden',!isNight6Victory);if(isNight6Victory){
+ const presses=Math.max(0,Math.min(50,Number(profile.bonusBoxCount)||0));
+ $('bonusBoxProgress').textContent=presses>=50?'The lock is open. Press the box to enter Bonus Night.':'A strange box is waiting... '+presses+' / 50 presses';
+ $('bonusBoxButton').disabled=false;
+ $('bonusBoxButton').querySelector('.box-label').textContent=presses>=50?'MYSTERY BOX · OPEN':'MYSTERY BOX · LOCKED';
+}const seconds=Math.floor(game.seconds);$('endTitle').textContent=game.goldenEasterEgg?'SYSTEM ERROR':won?'6 AM — NIGHT SURVIVED':({manifestation:'MANIFESTATION',endo01:'NIGHTMARE ENDO 01',endo02:'NIGHTMARE ENDO 02',toyFoxy:'NIGHTMARE TOY FOXY',ballora:'NIGHTMARE BALLORA',springtrap:'NIGHTMARE SPRINGTRAP',ennard:'NIGHTMARE ENNARD',nightmare:'NIGHTMARE',xor:'NIGHTMARE XOR',paperpals:'NIGHTMARE PAPERPALS',deedee:'NIGHTMARE DEE DEE',endoplush:'ENDOPLUSH',golden:'NIGHTMARE GOLDEN FREDDY'}[killerId]||(/manifestation/i.test(reason||'')?'MANIFESTATION':/nightmare endo 01/i.test(reason||'')?'NIGHTMARE ENDO 01':/nightmare endo 02/i.test(reason||'')?'NIGHTMARE ENDO 02':/nightmare toy foxy/i.test(reason||'')?'NIGHTMARE TOY FOXY':/nightmare ballora/i.test(reason||'')?'NIGHTMARE BALLORA':/nightmare springtrap/i.test(reason||'')?'NIGHTMARE SPRINGTRAP':/nightmare ennard/i.test(reason||'')?'NIGHTMARE ENNARD':/nightmare xor/i.test(reason||'')?'NIGHTMARE XOR':/nightmare paperpals|paperpals caught/i.test(reason||'')?'NIGHTMARE PAPERPALS':/nightmare dee dee/i.test(reason||'')?'NIGHTMARE DEE DEE':/endoplush/i.test(reason||'')?'ENDOPLUSH':'NIGHTMARE'));$('endText').textContent=reason;$('endTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('endNight').textContent=game.deeMode?"DEE DEE'S NIGHT":game.night===7?'BONUS':game.custom?'CUSTOM':game.night;$('endSanity').textContent=Math.max(0,Math.round(game.sanity))+'%';if(won){if(!game.custom&&!game.deeMode){profile.stats.nights_completed++;profile.maxNight=Math.max(profile.maxNight,game.night+1);}if(game.night===3)unlock('insomnia');if(game.night===6){unlock('nightmare_conquered');profile.stats.wins++;profile.night6Victory=true;}if(game.night===7)unlock('changed_fate');if(game.sanityKeeper&&game.sanity>=71)unlock('sanity_keeper');if(game.custom&&['endo01','endo02','toyFoxy','ballora','springtrap','ennard','nightmare','xor'].every(id=>Number(game.ai[id])===20))unlock('nightmare_champ');if(game.night===6&&game.flushAwarded)unlock('toilet');}saveProfile();const revealEnd=()=>{
+ $('endScreen').classList.toggle('night6-victory',isNight6Victory);
+ if(isNight6Victory){
+  const glitch=$('night6Distortion');
+  glitch.classList.remove('active');void glitch.offsetWidth;glitch.classList.add('active');
+  setTimeout(()=>{glitch.classList.remove('active');show('endScreen');},1650);
+ }else show('endScreen');
+};if(!won){const js=$('jumpscareOverlay');js.classList.remove('hidden');js.dataset.killer=killerId||'unknown';setTimeout(()=>{js.classList.add('hidden');revealEnd();},720);}else revealEnd();}
+function launchBonusNight(){
+ const glitch=$('night6Distortion');
+ glitch.classList.remove('active');void glitch.offsetWidth;glitch.classList.add('active');
+ $('endScreen').classList.add('hidden');
+ setTimeout(()=>{
+  glitch.classList.remove('active');
+  window.__fnafBonusEntry=true;
+  try{startNight(7);}finally{window.__fnafBonusEntry=false;}
+ },1650);
+}
+function tapBonusBox(){
+ if(screen!=='endScreen'||!profile.night6Victory)return;
+ const box=$('bonusBoxButton');
+ if((Number(profile.bonusBoxCount)||0)>=50){
+  launchBonusNight();
+  return;
+ }
+ tone(92,.09,'square');setTimeout(()=>tone(68,.12,'triangle'),55);
+ box.classList.remove('shaking');void box.offsetWidth;box.classList.add('shaking');
+ setTimeout(()=>box.classList.remove('shaking'),520);
+ profile.bonusBoxCount=Math.min(50,(Number(profile.bonusBoxCount)||0)+1);
+ if(profile.bonusBoxCount>=50){
+  profile.bonusUnlocked=true;
+  $('bonusBoxProgress').textContent='The lock snaps open... BONUS NIGHT UNLOCKED!';
+  box.querySelector('.box-label').textContent='MYSTERY BOX · OPEN';
+  saveProfile();
+  setTimeout(launchBonusNight,560);
+  return;
+ }
+ $('bonusBoxProgress').textContent='The locked box rattles... '+profile.bonusBoxCount+' / 50 presses';
+ box.querySelector('.box-label').textContent='MYSTERY BOX · '+profile.bonusBoxCount+'/50';
+ saveProfile();
+}
 function startGameFromNote(){beginNight();}
 function pauseGame(){if(!game)return;game.paused=true;stopAmbience();audioGain(.08,.12);$('pauseModal').classList.remove('hidden');}
 function resumeGame(){if(!game)return;game.paused=false;$('pauseModal').classList.add('hidden');resumeAmbience();}
