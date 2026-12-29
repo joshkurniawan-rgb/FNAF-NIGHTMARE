@@ -648,6 +648,7 @@ function setPlayer(user,name){
   $('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';
   $('logoutButton').classList.remove('hidden');
   show('welcomeScreen');
+  const authStatus=$('authMessage');if(authStatus)authStatus.textContent='';
   if(supabase){
    try{
     const {data,error}=await withTimeout(supabase.from('fnaf_player_saves').select('save_data').eq('user_id',uid).maybeSingle(),3000,'Cloud profile lookup');
@@ -672,7 +673,7 @@ function forceLocalPlayer(user,name){
   if(player.isOwner){profile.unlocked=ACHIEVEMENTS.map(a=>a.id);profile.dex=DEX.map(d=>d.id);profile.maxNight=6;profile.night6Victory=true;profile.bonusBoxCount=50;profile.bonusUnlocked=true;}
   activatePlayerPlaytime();
   try{localStorage.setItem(getProfileKey(),JSON.stringify(profile));}catch(e){}
-  $('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');
+  $('welcomeName').textContent=player.name;$('welcomeMeta').textContent='Progress auto-saves on this device and to your account when cloud saving is available.';$('logoutButton').classList.remove('hidden');show('welcomeScreen');const authStatus=$('authMessage');if(authStatus)authStatus.textContent='';
  }catch(error){console.error('Local profile fallback failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Signed in, but the local profile could not be opened. Try reloading the page.';}
 }
 window.addEventListener('fnaf-authenticated',event=>{
