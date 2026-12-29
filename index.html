@@ -492,18 +492,32 @@ button,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-t
    if(result.error)throw result.error;
    if(mode==='signup'&&!result.data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email, then sign in.';return;}
    if(!result.data.session){message.textContent='Supabase did not return a login session. Check the project authentication settings.';return;}
-   message.textContent='Login successful. Loading your player profile…';
+   // Authentication has succeeded. Move the visible UI immediately instead
+   // of waiting for the large game module to finish its profile handoff.
+   const displayName=result.data.user.user_metadata?.display_name||result.data.user.user_metadata?.username||name;
+   const authScreen=document.getElementById('authScreen');
+   const welcomeScreen=document.getElementById('welcomeScreen');
+   const welcomeName=document.getElementById('welcomeName');
+   const welcomeMeta=document.getElementById('welcomeMeta');
+   const logoutButton=document.getElementById('logoutButton');
+   if(welcomeName)welcomeName.textContent=displayName;
+   if(welcomeMeta)welcomeMeta.textContent='Sign-in complete. Your saved progress will sync when available.';
+   if(logoutButton)logoutButton.classList.remove('hidden');
+   if(authScreen)authScreen.classList.add('hidden');
+   if(welcomeScreen)welcomeScreen.classList.remove('hidden');
+   message.textContent='';
    window.__fnafAuthenticatedUser=result.data.user;
    window.__fnafAuthenticatedSession=result.data.session;
-   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,session:result.data.session,name}}));
-   // Do not leave players on an infinite loading message if the game module
-   // fails to receive the authentication handoff.
+   window.__fnafAuthenticatedName=displayName;
+   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,session:result.data.session,name:displayName}}));
+   // Retry the visual handoff in case another script changes the auth screen.
    setTimeout(()=>{
-    const authScreen=document.getElementById('authScreen');
-    if(authScreen&&!authScreen.classList.contains('hidden')&&window.__fnafAuthenticatedUser?.id===result.data.user.id){
-     message.textContent='Your account signed in, but the game profile loader did not respond. Refresh this page and sign in again. You can still use Play as Guest.';
+    if(authScreen&&!authScreen.classList.contains('hidden')){
+     authScreen.classList.add('hidden');
+     if(welcomeScreen)welcomeScreen.classList.remove('hidden');
+     if(welcomeName)welcomeName.textContent=displayName;
     }
-   },6000);
+   },1800);
   }catch(error){
    console.error('FNAF account authentication failed:',error);
    message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
