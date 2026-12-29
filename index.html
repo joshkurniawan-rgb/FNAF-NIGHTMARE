@@ -1266,6 +1266,9 @@ create policy "Global leaderboard is readable"
 revoke all on table public.fnaf_leaderboard from public, anon, authenticated;
 grant select on table public.fnaf_leaderboard to anon, authenticated;
 
+-- Remove legacy Guest-labelled entries from earlier leaderboard versions.
+delete from public.fnaf_leaderboard where lower(btrim(display_name)) = 'guest';
+
 create table if not exists public.fnaf_player_saves (
   user_id uuid primary key references auth.users(id) on delete cascade,
   save_data jsonb not null default '{}'::jsonb,
@@ -1327,6 +1330,9 @@ begin
   end if;
   if v_name = '' or char_length(v_name) > 32 then
     raise exception 'Display name must contain between 1 and 32 characters.' using errcode = '22023';
+  end if;
+  if lower(v_name) = 'guest' then
+    raise exception 'Guest accounts are not included in the leaderboard.' using errcode = '22023';
   end if;
   if p_wins is null or p_wins < 0 or p_wins > 1000000
      or p_nights_completed is null or p_nights_completed < 0 or p_nights_completed > 1000000
