@@ -1110,8 +1110,11 @@ function renderBuilder(){
  $('builtList').innerHTML=list.map((x,i)=>'<article class="tile"><div class="builder-saved-card">'+customAnimatronicSvg(x,true)+'<div><strong>'+esc(x.name)+'</strong><p>'+esc(x.source||'Manual')+' · '+esc(x.type||'Other')+' · SPEED '+esc(x.speed)+'</p><p>'+esc(x.visualDescription||'Custom animatronic')+'</p><p><b>Behavior:</b> '+esc(x.behavior||'patrol')+' · <b>Location:</b> '+esc(x.preferredRoom||'random')+'</p><p><b>Modules:</b> '+esc((x.modules||[]).join(', ')||'Default flashlight')+'</p><p><span class="builder-color-dot" style="background:'+safeColor(x.bodyColor,'#5a4636')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.eyeColor,'#ff1e1e')+'"></span><span class="builder-color-dot" style="background:'+safeColor(x.accentColor,'#c49a65')+'"></span></p><div class="builder-actions"><button data-action="builder-toggle" data-index="'+i+'">'+(x.enabledInCustomNight?'DISABLE IN CUSTOM NIGHT':'ENABLE IN CUSTOM NIGHT')+'</button><button data-action="builder-delete" data-index="'+i+'">DELETE</button></div></div></div></article>').join('')||'<p class="small">No custom animatronics created yet.</p>';
 }
 ['Speed','Agility','Awareness','Difficulty'].forEach(x=>{const el=$('build'+x);if(el)el.addEventListener('input',e=>$('build'+x+'Value').textContent=e.target.value);});
-const LEADERBOARD_SQL=`-- FNAF: NIGHTMARE worldwide leaderboard setup
--- Safe to run again. Preserves existing leaderboard and player-save rows.
+const LEADERBOARD_SQL=`-- FNAF: NIGHTMARE worldwide leaderboard and private cloud saves.
+-- Apply once with: supabase db push
+-- Or paste this complete file into the Supabase SQL Editor.
+
+begin;
 
 create table if not exists public.fnaf_leaderboard (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -1129,12 +1132,24 @@ alter table public.fnaf_leaderboard add column if not exists updated_at timestam
 alter table public.fnaf_leaderboard alter column display_name set not null;
 alter table public.fnaf_leaderboard enable row level security;
 
-drop policy if exists "leaderboard is public" on public.fnaf_leaderboard;
-drop policy if exists "players can insert their score" on public.fnaf_leaderboard;
-drop policy if exists "players can update their score" on public.fnaf_leaderboard;
-drop policy if exists "Global leaderboard is readable" on public.fnaf_leaderboard;
+-- Remove legacy/unknown policies so only the public read policy remains.
+do $$
+declare p record;
+begin
+  for p in select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'fnaf_leaderboard'
+  loop
+    execute format('drop policy %I on public.fnaf_leaderboard', p.policyname);
+  end loop;
+end;
+$$;
+
 create policy "Global leaderboard is readable"
-  on public.fnaf_leaderboard for select to anon, authenticated using (true);
+  on public.fnaf_leaderboard
+  for select to anon, authenticated
+  using (true);
+
+-- Public visitors can read the rankings but cannot insert or edit score rows.
 revoke all on table public.fnaf_leaderboard from public, anon, authenticated;
 grant select on table public.fnaf_leaderboard to anon, authenticated;
 
@@ -1143,26 +1158,42 @@ create table if not exists public.fnaf_player_saves (
   save_data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+alter table public.fnaf_player_saves add column if not exists save_data jsonb not null default '{}'::jsonb;
+alter table public.fnaf_player_saves add column if not exists updated_at timestamptz not null default now();
 alter table public.fnaf_player_saves enable row level security;
-drop policy if exists "players can read their own save" on public.fnaf_player_saves;
-drop policy if exists "players can insert their own save" on public.fnaf_player_saves;
-drop policy if exists "players can update their own save" on public.fnaf_player_saves;
-drop policy if exists "Player saves are private" on public.fnaf_player_saves;
-drop policy if exists "Players can create their own save" on public.fnaf_player_saves;
-drop policy if exists "Players can update their own save" on public.fnaf_player_saves;
+
+-- Remove legacy/unknown policies so a player can only access their own save.
+do $$
+declare p record;
+begin
+  for p in select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'fnaf_player_saves'
+  loop
+    execute format('drop policy %I on public.fnaf_player_saves', p.policyname);
+  end loop;
+end;
+$$;
+
 create policy "Player saves are private"
-  on public.fnaf_player_saves for select to authenticated using ((select auth.uid()) = user_id);
+  on public.fnaf_player_saves
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
 create policy "Players can create their own save"
-  on public.fnaf_player_saves for insert to authenticated with check ((select auth.uid()) = user_id);
+  on public.fnaf_player_saves
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 create policy "Players can update their own save"
-  on public.fnaf_player_saves for update to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  on public.fnaf_player_saves
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
 revoke all on table public.fnaf_player_saves from public, anon, authenticated;
 grant select, insert, update on table public.fnaf_player_saves to authenticated;
 grant usage on schema public to anon, authenticated;
 
--- Clients cannot write arbitrary leaderboard rows. A signed-in player can
--- submit only their own totals through this function.
+-- The client cannot write leaderboard rows directly. This function derives the
+-- row owner from the authenticated JWT and only updates that player's row.
 create or replace function public.submit_fnaf_score(
   p_display_name text,
   p_wins integer,
@@ -1205,7 +1236,12 @@ $function$;
 
 revoke all on function public.submit_fnaf_score(text, integer, integer, bigint) from public;
 revoke all on function public.submit_fnaf_score(text, integer, integer, bigint) from anon;
-grant execute on function public.submit_fnaf_score(text, integer, integer, bigint) to authenticated;`;
+grant execute on function public.submit_fnaf_score(text, integer, integer, bigint) to authenticated;
+
+notify pgrst, 'reload schema';
+
+commit;
+`;
 $('leaderboardSQL').textContent=LEADERBOARD_SQL;
 $('copyLeaderboardSQL').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(LEADERBOARD_SQL);toast('Leaderboard SQL copied. Paste it into the Supabase SQL editor.');}catch{toast('Clipboard access was blocked. Select and copy the SQL text above.');}});
 
