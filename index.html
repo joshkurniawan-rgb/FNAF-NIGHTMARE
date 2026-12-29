@@ -391,7 +391,8 @@
    if(!result.data.session){message.textContent='Supabase did not return a login session. Check the project authentication settings.';return;}
    message.textContent='Login successful. Loading your player profile…';
    window.__fnafAuthenticatedUser=result.data.user;
-   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,name}}));
+   window.__fnafAuthenticatedSession=result.data.session;
+   window.dispatchEvent(new CustomEvent('fnaf-authenticated',{detail:{user:result.data.user,session:result.data.session,name}}));
   }catch(error){
    console.error('FNAF account authentication failed:',error);
    message.textContent=error?.message||'Sign-in failed. Check your connection and account details.';
@@ -554,16 +555,24 @@ function forceLocalPlayer(user,name){
  }catch(error){console.error('Local profile fallback failed:',error);const msg=$('authMessage');if(msg)msg.textContent='Signed in, but the local profile could not be opened. Try reloading the page.';}
 }
 window.addEventListener('fnaf-authenticated',event=>{
- const user=event.detail.user,name=event.detail.name;
- const msg=$('authMessage');if(msg)msg.textContent='Signed in. Opening your local player profile…';
+ const user=event.detail.user,name=event.detail.name,session=event.detail.session;
+ const msg=$('authMessage');if(msg)msg.textContent='Signed in. Connecting your leaderboard session…';
  let finished=false;
  const fallback=setTimeout(()=>{if(!finished&&screen==='authScreen'){console.warn('Profile startup watchdog: using local profile fallback.');forceLocalPlayer(user,name);}},2500);
- setPlayer(user,name).then(()=>{finished=true;clearTimeout(fallback);}).catch(error=>{finished=true;clearTimeout(fallback);console.error('Could not load player profile:',error);forceLocalPlayer(user,name);});
+ const adoptSession=async()=>{
+  if(session&&supabase){
+   const{error}=await supabase.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+   if(error)throw error;
+  }
+  return setPlayer(user,name);
+ };
+ adoptSession().then(()=>{finished=true;clearTimeout(fallback);}).catch(error=>{finished=true;clearTimeout(fallback);console.error('Could not initialize the signed-in account session:',error);forceLocalPlayer(user,name);});
 });
 if(window.__fnafAuthenticatedUser){
- const user=window.__fnafAuthenticatedUser;
- window.__fnafAuthenticatedUser=null;
- setPlayer(user).catch(error=>{console.error('Could not restore player profile:',error);});
+ const user=window.__fnafAuthenticatedUser,session=window.__fnafAuthenticatedSession;
+ window.__fnafAuthenticatedUser=null;window.__fnafAuthenticatedSession=null;
+ Promise.resolve(session&&supabase?supabase.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token}):null)
+  .then(()=>setPlayer(user)).catch(error=>{console.error('Could not restore player profile:',error);});
 }
 
 function getPersistentGuestId(){try{let id=localStorage.getItem(GUEST_ID_KEY);if(!id){id='guest-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);localStorage.setItem(GUEST_ID_KEY,id);}return id;}catch{return 'guest-local';}}
@@ -676,7 +685,7 @@ async function loadLeaderboards(forceSync=false){
     if(!mine)standing.textContent='Your player account has not submitted a score yet.';
     else{
      const{count,error:rankError}=await supabase.from('fnaf_leaderboard')
-      .select('user_id',{count:'exact',head:true}).gt(column,Number(mine[column])||0);
+      .select('user_id',{count:'exact',head:true}).gt(column,Number(mine[column])||0).neq('display_name','Guest');
      if(token!==leaderboardLoadSequence)return;
      if(rankError)throw rankError;
      standing.textContent='YOUR WORLDWIDE RANK: #'+((Number(count)||0)+1)+' · '+(currentBoard==='wins'?Number(mine[column]||0)+' wins':currentBoard==='nights'?Number(mine[column]||0)+' nights completed':formatPlaytime(mine[column]));
