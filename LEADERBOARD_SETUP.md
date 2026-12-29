@@ -6,7 +6,7 @@ The leaderboard uses the shared Supabase project configured in `index.html`:
 - Rankings: most Night 6 wins, most standard nights completed, and total visible-page playtime.
 - The top 10 is global. Signed-in players also see their own worldwide rank, even when they are outside the top 10.
 - Rankings refresh automatically every 30 seconds and can be refreshed manually.
-- Signed-out visitors and Guest players can read the public rankings. Only signed-in accounts can submit scores; Guest progress remains local to that browser.
+- Signed-out visitors and Guest players can read the public rankings, but Guest identities are never saved to the leaderboard, uploaded, shown in the player rows, or included in rank counts. Only signed-in accounts can submit scores.
 
 ## One-time database setup
 
